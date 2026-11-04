@@ -12,11 +12,12 @@ import numpy as np
 import weights as weighting
 from fuzzify import describe_bands, describe_scale
 from metrics import format_table
-from topsis import BENEFIT, find_ties, fuzzy_topsis, sensitivity_analysis, topsis
+from topsis import (BENEFIT, find_ties, first_place_shares, fuzzy_topsis,
+                    pareto_front, sensitivity_analysis, topsis)
 
 from paths import DECISION_MATRIX, FIGURES_DIR, SELECTED_JSON, ensure_dirs
 
-QUALITY_CRITERIA = ["accuracy", "f1", "content_share"]
+QUALITY_CRITERIA = ["accuracy", "false_accusation_rate", "content_share"]
 
 
 def load_matrix(path=DECISION_MATRIX):
@@ -110,7 +111,7 @@ def weight_invariance(crisp, fuzzy, directions, fuzzy_directions, criteria, name
     # weights; supplying them is the one subjective step in the procedure.
     QUALITY_LED = {
         "accuracy": 0.28,
-        "f1": 0.20,
+        "false_accusation_rate": 0.20,
         "latency_ms": 0.12,
         "size_mb": 0.08,
         "lime_seconds": 0.12,
@@ -229,12 +230,48 @@ def main():
     print()
     print(format_table(rows, ["weighting", "TOPSIS", "Fuzzy TOPSIS"]))
 
-    first = {r[1].split(" > ")[0] for r in rows}
-    last = {r[1].split(" > ")[-1] for r in rows}
-    if len(first) == 1 and len(last) == 1:
-        print(f"\n{first.pop()} ranks first and {last.pop()} last under every")
-        print("weighting tested, so the conclusion does not rest on the particular")
-        print("importance ratings chosen.")
+    orders = [r[k].split(" > ") for r in rows for k in (1, 2)]  # both methods
+    first = {o[0] for o in orders}
+    last = {o[-1] for o in orders}
+    print(f"\nFirst place under every weighting and both methods: "
+          f"{first.pop() if len(first) == 1 else 'varies (' + ', '.join(sorted(first)) + ')'}")
+    print(f"Last place under every weighting and both methods:  "
+          f"{last.pop() if len(last) == 1 else 'varies (' + ', '.join(sorted(last)) + ')'}")
+
+    # ---- Pareto front, content share, normalisation, random weights ----
+    print("\n" + "=" * 74)
+    print("DOMINANCE AND WEIGHT-FREE ROBUSTNESS")
+    print("=" * 74)
+    front = [names[i] for i in pareto_front(crisp, directions)]
+    dominated = [n for n in names if n not in front]
+    print(f"\nPareto front: {', '.join(front)}")
+    if dominated:
+        print(f"Dominated (worse or equal on every criterion than some other "
+              f"candidate): {', '.join(dominated)}")
+
+    keep = [j for j, c in enumerate(criteria) if c != "content_share"]
+    no_content = {
+        "topsis": [names[i] for i in topsis(crisp[:, keep], crisp_w[keep],
+                                            [directions[j] for j in keep])["ranking"]],
+        "fuzzy": [names[i] for i in fuzzy_topsis(fuzzy[:, keep], fuzzy_w[keep],
+                                                 [fuzzy_directions[j] for j in keep])["ranking"]],
+    }
+    print(f"\nWithout content share:  TOPSIS {' > '.join(no_content['topsis'])}")
+    print(f"                        Fuzzy  {' > '.join(no_content['fuzzy'])}")
+
+    at_stated, shares = {}, {}
+    for norm in ("vector", "minmax"):
+        at_stated[norm] = [names[i] for i in
+                           topsis(crisp, crisp_w, directions, norm)["ranking"]]
+        shares[norm] = dict(zip(names, first_place_shares(
+            crisp, directions, normalisation=norm).round(4).tolist()))
+    print("\nRanking at the stated weights, by normalisation:")
+    for norm, order in at_stated.items():
+        print(f"  {norm:7s} {' > '.join(order)}")
+    print("\nShare of 10,000 random weightings (uniform over all weight vectors)")
+    print("under which each candidate ranks first:")
+    print(format_table([[n] + [f"{shares[k][n] * 100:.1f}%" for k in shares] for n in names],
+                       ["model"] + [f"{k} TOPSIS" for k in shares]))
 
     # ---- Sensitivity sweep --------------------------------------------
     print("\n" + "=" * 74)
@@ -243,23 +280,26 @@ def main():
     quality_idx = [criteria.index(c) for c in QUALITY_CRITERIA]
     cost_idx = [i for i in range(len(criteria)) if i not in quality_idx]
     sweep = sensitivity_analysis(crisp, directions, quality_idx, cost_idx,
-                                 crisp_w, steps=21, fuzzy_matrix=fuzzy,
+                                 crisp_w, steps=101, fuzzy_matrix=fuzzy,
                                  fuzzy_weights=fuzzy_w,
                                  fuzzy_directions=fuzzy_directions)
 
     print("\nWinner as the balance shifts:")
     print(format_table(
         [[f"{r['group_a_weight']:.2f}", names[r["crisp_winner"]],
-          names[r.get("fuzzy_winner", r["crisp_winner"])]] for r in sweep],
+          names[r.get("fuzzy_winner", r["crisp_winner"])]] for r in sweep[::5]],
         ["quality weight", "TOPSIS", "Fuzzy TOPSIS"]))
 
-    flips = [(sweep[j]["group_a_weight"], names[sweep[j - 1]["crisp_winner"]],
-              names[sweep[j]["crisp_winner"]])
-             for j in range(1, len(sweep))
-             if sweep[j]["crisp_winner"] != sweep[j - 1]["crisp_winner"]]
-    for at, before, after in flips:
-        print(f"\nWinner changes from {before} to {after} near a quality weight "
-              f"of {at:.2f}.")
+    flips = []
+    for method, key in (("TOPSIS", "crisp_winner"), ("Fuzzy TOPSIS", "fuzzy_winner")):
+        for j in range(1, len(sweep)):
+            before, after = sweep[j - 1].get(key), sweep[j].get(key)
+            if before is not None and before != after:
+                # Midpoint of the two sampled weights, as on the plot.
+                at = (sweep[j]["group_a_weight"] + sweep[j - 1]["group_a_weight"]) / 2
+                flips.append((method, at, names[before], names[after]))
+                print(f"\n{method}: winner changes from {names[before]} to "
+                      f"{names[after]} near a quality weight of {at:.3f}.")
 
     fig_path = FIGURES_DIR / "sensitivity.png"
     plot_sensitivity(sweep, names, fig_path)
@@ -283,6 +323,13 @@ def main():
         "fuzzy_closeness": {n: float(fz["closeness"][i]) for i, n in enumerate(names)},
         "fuzzy_ties": [[names[i] for i in g] for g in fuzzy_ties],
         "rankings_agree": crisp_order == fuzzy_order,
+        "pareto_front": front,
+        "ranking_without_content_share": no_content,
+        "ranking_by_normalisation": at_stated,
+        "first_place_share_random_weights": shares,
+        "sensitivity_winner_changes": [
+            {"method": m, "quality_weight": at, "from": b, "to": a}
+            for m, at, b, a in flips],
     }
     with open(SELECTED_JSON, "w") as fh:
         json.dump(selection, fh, indent=2)

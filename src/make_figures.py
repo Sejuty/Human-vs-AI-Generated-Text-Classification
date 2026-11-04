@@ -41,10 +41,12 @@ def plot_confusion_matrices(payload, path):
 
 
 def plot_criteria(payload, path):
-    """The five criteria side by side."""
-    names = list(payload["models"])
+    """Every criterion side by side, for the ranked candidates only (ablations
+    are excluded from the ranking, so they are excluded here too)."""
+    names = [n for n, rec in payload["models"].items() if not rec.get("ablation")]
     criteria = payload["criteria"]
-    fig, axes = plt.subplots(1, 5, figsize=(19, 4))
+    fig, axes = plt.subplots(1, len(criteria), figsize=(3.8 * len(criteria), 4))
+    cost_spreads, quality_spreads = [], []
 
     for ax, crit in zip(axes, criteria):
         values = [payload["models"][n]["crisp"][crit] for n in names]
@@ -56,13 +58,15 @@ def plot_criteria(payload, path):
         ax.set_xticks(range(len(names)))
         ax.set_xticklabels(names, rotation=45, ha="right", fontsize=8)
         spread = max(values) / min(values) if min(values) > 0 else float("inf")
+        (cost_spreads if is_cost else quality_spreads).append(spread)
         arrow = "lower is better" if is_cost else "higher is better"
         ax.set_title(f"{crit}\n{arrow} — spread {spread:.1f}x", fontsize=9)
         ax.grid(axis="y", alpha=0.3)
 
     fig.suptitle(
         "Decision criteria. Cost criteria are log-scaled: they span up to "
-        "1168x across models, quality only 1.1x"
+        f"{max(cost_spreads):.0f}x across models, quality up to "
+        f"{max(quality_spreads):.1f}x"
     )
     fig.tight_layout()
     fig.savefig(path, dpi=150)

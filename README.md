@@ -30,7 +30,7 @@ Per-file reference: [`docs/FILES.md`](docs/FILES.md).
   data_prep.py  --from-dataset      strips URL_n placeholders
           |
           v
-  data/train.csv (2400)   data/test.csv (600)
+  data/train.csv (~1920)  data/val.csv (~480)  data/test.csv (600), grouped by question
           |
           +---------------+------------------+------------------+
           v               v                  v                  v
@@ -88,17 +88,24 @@ brew install libomp          # macOS; on most Linux distributions it is already 
 Each step depends on the ones before it.
 
 ```bash
-python src/data_prep.py --from-dataset   # rebuild splits from dataset.csv (seconds)
+python src/data_prep.py --from-dataset   # question-grouped train/val/test from dataset.csv
+# first run adds question_id to dataset.csv by matching rows against HC3 (one download)
 # omit the flag to re-download HC3 (~1 min); the flag keeps the split identical
 
 python src/train.py             # baseline                   (seconds)
 python src/train_candidates.py  # SVM, XGBoost, Content      (~1 min)
 python src/train_advanced.py    # DistilBERT                 (~7 min on Apple M4)
 
-python src/benchmark.py         # measure all six criteria   (~4 min)
-python src/select_model.py      # rank and choose a model    (seconds)
-python src/validate_lime.py     # check the explanations     (~5 min)
+python src/benchmark.py         # six criteria on val + test scores, McNemar/Holm  (~20 min on M4)
+python src/select_model.py      # rank; Pareto front, normalisation, random weights (seconds)
+python src/validate_lime.py     # deletion test vs random/frequent words, stability (~20 min on M4)
 python src/make_figures.py      # report charts              (seconds)
+
+python src/surface_baseline.py  # formatting/length-only baseline                  (seconds)
+python src/vocab_split.py       # LR on content words only / function words only   (seconds)
+python src/lime_ground_truth.py # LIME vs exact occlusion and linear attributions  (~2 min)
+python src/repeated_splits.py   # 5 more grouped splits, all models retrained      (~40 min on M4)
+python src/paper_numbers.py     # prints every red number in the paper, in order    (~1 min)
 
 python src/explain.py "some text"        # explain one passage
 python src/explain.py --html             # ...and write the HTML report
@@ -129,7 +136,7 @@ the learning algorithm rather than the features. A fifth fine-tunes
 `predict_proba` interface over raw strings, which is what lets one LIME
 implementation serve all of them.
 
-**Selection.** `benchmark.py` measures six criteria per model: accuracy, F1 and
+**Selection.** `benchmark.py` measures six criteria per model on the validation split: accuracy, false-accusation rate (human texts flagged as AI) and
 explanation content share to be maximised, and inference latency, model size and
 LIME explanation time to be minimised. `select_model.py` ranks the candidates
 with TOPSIS and fuzzy TOPSIS and writes the winner to `models/selected.json`.

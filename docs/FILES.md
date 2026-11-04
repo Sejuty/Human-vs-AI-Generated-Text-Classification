@@ -9,7 +9,7 @@
   data_prep.py  --from-dataset      strips URL_n placeholders
           |
           v
-  data/train.csv (2400)   data/test.csv (600)
+  data/train.csv (~1920)  data/val.csv (~480)  data/test.csv (600), grouped by question
           |
           +---------------+------------------+------------------+
           v               v                  v                  v
@@ -48,7 +48,7 @@ Run these in the order above.
 
 | file | what it does |
 |---|---|
-| `data_prep.py` | Builds the dataset from HC3, strips `URL_n` placeholders, writes the 80/20 split. `--from-dataset` rebuilds from `dataset.csv` without re-downloading. |
+| `data_prep.py` | Builds the dataset from HC3, strips `URL_n` placeholders, writes a train/val/test split (~64/16/20%) grouped by source question, so no question has answers on both sides. `--from-dataset` rebuilds from `dataset.csv`; if it lacks `question_id`, rows are matched against HC3 once to recover it. |
 | `train.py` | Trains the LogisticRegression baseline. Owns `build_vectorizer()`, the TF-IDF front end every classical model shares. |
 | `train_candidates.py` | Trains LinearSVM, XGBoost, and the LogReg-Content ablation. |
 | `train_advanced.py` | Fine-tunes DistilBERT (3 epochs). |
@@ -56,6 +56,11 @@ Run these in the order above.
 | `select_model.py` | Ranks candidates by TOPSIS and fuzzy TOPSIS, runs the robustness and sensitivity checks, writes `selected.json`. |
 | `validate_lime.py` | Tests that LIME explanations describe the models: deletion test, seed stability, sharpness. |
 | `make_figures.py` | Regenerates the figures in `docs/figures/`. |
+| `surface_baseline.py` | Logistic regression on length and formatting features only, as a floor for the detectors. |
+| `vocab_split.py` | Baseline LR on content words only and on function words only. |
+| `lime_ground_truth.py` | Compares LIME weights with exact occlusion effects and, for logistic regression, exact linear attributions. |
+| `repeated_splits.py` | Retrains every candidate on five more grouped splits; reports accuracy spread and how often each model is selected. |
+| `paper_numbers.py` | Prints every number the paper shows in red (`\todo{}`), grouped by table, from the JSON outputs; recomputes the few values no other script saves. |
 
 ## Entry points
 
@@ -69,7 +74,7 @@ Run these in the order above.
 | file | what it does |
 |---|---|
 | `paths.py` | Every filesystem location, resolved from the repo root rather than the working directory. |
-| `metrics.py` | Accuracy, F1, sensitivity, specificity, confusion matrix, bootstrap CIs, table formatting. |
+| `metrics.py` | Accuracy, F1, sensitivity, specificity, false-accusation rate, confusion matrix, bootstrap CIs, exact McNemar with Holm correction, table formatting. |
 | `topsis.py` | TOPSIS and fuzzy TOPSIS in plain numpy, with self-tests against published worked examples. |
 | `fuzzify.py` | Maps raw measurements onto the linguistic scale and its triangular fuzzy numbers. |
 | `weights.py` | Criterion importance, recorded as a linguistic judgement by the decision maker. |
@@ -82,7 +87,7 @@ Measured by `benchmark.py`, ranked by `select_model.py`.
 | criterion | direction | importance |
 |---|---|---|
 | `accuracy` | benefit | very high |
-| `f1` | benefit | high |
+| `false_accusation_rate` | cost | high |
 | `content_share` | benefit | high |
 | `latency_ms` | cost | medium |
 | `lime_seconds` | cost | medium |

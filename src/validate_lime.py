@@ -3,22 +3,27 @@ describing the models, rather than merely looking plausible."""
 
 import json
 import os
+import random
+import re
 import warnings
+from collections import Counter
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 import numpy as np
 import pandas as pd
 
-from explain import (NUM_SAMPLES, SEEDS, deletion_drop, explain_text,
-                     explanation_stability)
+from explain import (NUM_SAMPLES, SEEDS, delete_words, deletion_drop,
+                     explain_text, explanation_stability, supporting_words)
 from metrics import format_table
 
 from paths import (BASELINE_MODEL, CONTENT_MODEL, LIME_VALIDATION, SVM_MODEL,
                    TEST_CSV, XGBOOST_MODEL, ensure_dirs)
 
-N_FAITHFULNESS = 8   # texts used for the deletion test
-N_STABILITY = 4      # texts re-explained under several seeds
+N_FAITHFULNESS = 100  # texts used for the deletion test
+N_STABILITY = 20      # texts re-explained under several seeds
+N_RANDOM_DRAWS = 5    # random word sets averaged per text for the baseline
+WORD_RE = re.compile(r"\b\w\w+\b")
 
 # Minimum mean probability drop for the deletion test to count as passing.
 FAITHFULNESS_FLOOR = 0.05
@@ -31,7 +36,9 @@ def faithfulness(pipeline, texts, num_samples=NUM_SAMPLES):
     """Mean drop in predicted-class probability after deleting top words.
     The per-text deletion test is `explain.deletion_drop`; this aggregates it
     over `texts`."""
-    drops, sharpness, confidences = [], [], []
+    drops, random_drops, frequent_drops = [], [], []
+    sharpness, confidences = [], []
+    rng = random.Random(0)
     for text in texts:
         weights = explain_text(text, pipeline=pipeline, num_features=8,
                                num_samples=num_samples)
@@ -42,6 +49,18 @@ def faithfulness(pipeline, texts, num_samples=NUM_SAMPLES):
         if drop is None:
             continue
 
+        # Baselines: delete the same number of word types (every occurrence,
+        # as the LIME deletion does), chosen at random or by frequency.
+        k = len(supporting_words(weights, predicted))
+        counts = Counter(w.lower() for w in WORD_RE.findall(text))
+        vocab = list(counts)
+        candidates = [delete_words(text, rng.sample(vocab, min(k, len(vocab))))
+                      for _ in range(N_RANDOM_DRAWS)]
+        candidates.append(delete_words(text, [w for w, _ in counts.most_common(k)]))
+        after = pipeline.predict_proba(candidates)[:, predicted]
+        random_drops.append(before - float(np.mean(after[:-1])))
+        frequent_drops.append(before - float(after[-1]))
+
         drops.append(drop)
         sharpness.append(max(abs(s) for _, s in weights))
         confidences.append(before)
@@ -49,6 +68,8 @@ def faithfulness(pipeline, texts, num_samples=NUM_SAMPLES):
     return {
         "mean_drop": float(np.mean(drops)),
         "min_drop": float(np.min(drops)),
+        "random_words_mean_drop": float(np.mean(random_drops)),
+        "frequent_words_mean_drop": float(np.mean(frequent_drops)),
         "n_texts": len(drops),
         "median_sharpness": float(np.median(sharpness)),
         "mean_confidence": float(np.mean(confidences)),
@@ -133,6 +154,8 @@ def main():
         f = faithfulness(pipeline, faith_texts)
         print(f"    mean probability drop   {f['mean_drop']:+.4f}  "
               f"(min {f['min_drop']:+.4f} over {f['n_texts']} texts)")
+        print(f"    random words removed    {f['random_words_mean_drop']:+.4f}")
+        print(f"    most frequent removed   {f['frequent_words_mean_drop']:+.4f}")
         print(f"    median peak |weight|    {f['median_sharpness']:.4f}")
         print(f"    mean confidence         {f['mean_confidence']:.4f}")
 
@@ -154,11 +177,14 @@ def main():
     print(format_table(
         [[n,
           f"{v['faithfulness']['mean_drop']:+.4f}",
+          f"{v['faithfulness']['random_words_mean_drop']:+.4f}",
+          f"{v['faithfulness']['frequent_words_mean_drop']:+.4f}",
           f"{v['faithfulness']['median_sharpness']:.4f}",
           f"{v['stability']['mean_weight_correlation']:.3f}",
           f"{v['faithfulness']['mean_confidence']:.3f}"]
          for n, v in results.items()],
-        ["model", "faithfulness", "sharpness", "stability", "confidence"]))
+        ["model", "faithfulness", "random", "frequent", "sharpness", "stability",
+         "confidence"]))
 
     with open(LIME_VALIDATION, "w") as fh:
         json.dump(results, fh, indent=2)
@@ -174,8 +200,14 @@ def main():
                 f"{name}: mean probability drop {drop:+.4f} is below "
                 f"{FAITHFULNESS_FLOOR} — the highlighted words do not appear "
                 f"to be what the model is using")
+        elif drop <= 2 * v["faithfulness"]["random_words_mean_drop"]:
+            failures.append(
+                f"{name}: deleting LIME's words ({drop:+.4f}) is not clearly "
+                f"worse for the model than deleting random words "
+                f"({v['faithfulness']['random_words_mean_drop']:+.4f})")
         else:
-            print(f"  {name:20} deletion test passed  ({drop:+.4f})")
+            print(f"  {name:20} deletion test passed  ({drop:+.4f}, "
+                  f"random {v['faithfulness']['random_words_mean_drop']:+.4f})")
 
         corr = v["stability"]["mean_weight_correlation"]
         if not np.isnan(corr) and corr < 0.5:

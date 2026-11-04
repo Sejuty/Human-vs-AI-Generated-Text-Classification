@@ -17,9 +17,10 @@ IMPORTANCE = {
         "very high",
         "the headline measure of the task",
     ),
-    "f1": (
+    "false_accusation_rate": (
         "high",
-        "balances the two error directions, which accuracy alone hides",
+        "flagging a human author as AI is the costlier error in academic-"
+        "integrity use, and accuracy alone hides which way a model errs",
     ),
     "latency_ms": (
         "medium",
@@ -79,7 +80,7 @@ def describe(criteria):
 
 
 def _self_test():
-    criteria = ["accuracy", "f1", "latency_ms", "size_mb", "lime_seconds"]
+    criteria = ["accuracy", "false_accusation_rate", "latency_ms", "size_mb", "lime_seconds"]
 
     fuzzy = fuzzy_weights(criteria)
     assert fuzzy.shape == (5, 3), fuzzy.shape

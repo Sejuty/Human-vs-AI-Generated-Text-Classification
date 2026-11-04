@@ -47,6 +47,15 @@ QUALITY_CRITERIA = ("accuracy", "f1", "sensitivity", "specificity")
 
 # Cost criteria. Read as: strictly less than the threshold earns the category.
 COST_BANDS = {
+    # Proportion of human texts flagged as AI. One wrongful flag in fifty is
+    # already a complaint per class; one in three makes the tool unusable.
+    "false_accusation_rate": [
+        (0.02, "outstanding"),
+        (0.05, "excellent"),
+        (0.10, "very good"),
+        (0.20, "good"),
+        (0.30, "fair"),
+    ],
     # Under a millisecond is imperceptible. By ~100ms a single
     # classification has become something the user waits for.
     "latency_ms": [
@@ -202,6 +211,9 @@ def _self_test():
         ("latency_ms", 0.285, "outstanding"), ("latency_ms", 17.27, "very good"),
         ("size_mb", 0.219, "outstanding"), ("size_mb", 256.33, "good"),
         ("lime_seconds", 0.051, "outstanding"), ("lime_seconds", 10.64, "good"),
+        ("false_accusation_rate", 0.0367, "excellent"),
+        ("false_accusation_rate", 0.0567, "very good"),
+        ("false_accusation_rate", 0.02, "excellent"),  # strict: 0.02 is not < 0.02
     ]:
         got = classify(criterion, value)
         assert got == want, f"{criterion}={value}: expected {want}, got {got}"

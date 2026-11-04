@@ -14,8 +14,8 @@ def _check_directions(directions, n_criteria):
         raise ValueError(f"directions must be {BENEFIT!r} or {COST!r}, got {bad!r}")
 
 
-def topsis(matrix, weights, directions):
-    """Crisp TOPSIS."""
+def topsis(matrix, weights, directions, normalisation="vector"):
+    """Crisp TOPSIS. normalisation is "vector" (Hwang and Yoon) or "minmax"."""
     x = np.asarray(matrix, dtype=float)
     m, n = x.shape
     _check_directions(directions, n)
@@ -25,11 +25,20 @@ def topsis(matrix, weights, directions):
         raise ValueError("criterion weights must sum to a positive number")
     w = w / w.sum()
 
-    # Step 1 — vector normalisation: divide each column by its Euclidean norm,
-    # giving unitless values that preserve ratios between alternatives.
-    norms = np.sqrt((x ** 2).sum(axis=0))
-    norms[norms == 0] = 1.0  # a constant column carries no information
-    r = x / norms
+    if normalisation == "vector":
+        # Step 1 — vector normalisation: divide each column by its Euclidean
+        # norm, giving unitless values that preserve ratios between alternatives.
+        norms = np.sqrt((x ** 2).sum(axis=0))
+        norms[norms == 0] = 1.0  # a constant column carries no information
+        r = x / norms
+    elif normalisation == "minmax":
+        # Min-max: each column's range maps onto [0, 1], so a criterion's
+        # influence follows its weight rather than the ratio of its extremes.
+        span = x.max(axis=0) - x.min(axis=0)
+        span[span == 0] = 1.0
+        r = (x - x.min(axis=0)) / span
+    else:
+        raise ValueError(f"unknown normalisation {normalisation!r}")
 
     # Step 2 — weight.
     v = r * w
@@ -138,6 +147,33 @@ def find_ties(closeness, tol=1e-9):
             groups.append(tied)
             used.update(tied)
     return groups
+
+
+def pareto_front(matrix, directions):
+    """Indices of alternatives no other alternative dominates, i.e. none is at
+    least as good on every criterion and strictly better on one."""
+    x = np.asarray(matrix, dtype=float)
+    _check_directions(directions, x.shape[1])
+    oriented = np.where(np.array(directions) == BENEFIT, x, -x)  # higher = better
+    front = []
+    for i in range(len(x)):
+        dominated = any(
+            np.all(oriented[j] >= oriented[i]) and np.any(oriented[j] > oriented[i])
+            for j in range(len(x)) if j != i)
+        if not dominated:
+            front.append(i)
+    return front
+
+
+def first_place_shares(matrix, directions, n_samples=10000, seed=0,
+                       normalisation="vector"):
+    """Share of random weight vectors (uniform over the simplex) under which
+    each alternative ranks first. A weight-free view of how robust a choice is."""
+    rng = np.random.default_rng(seed)
+    wins = np.zeros(len(matrix))
+    for w in rng.dirichlet(np.ones(len(directions)), size=n_samples):
+        wins[np.argmax(topsis(matrix, w, directions, normalisation)["closeness"])] += 1
+    return wins / n_samples
 
 
 def sensitivity_analysis(matrix, directions, group_a_idx, group_b_idx,
@@ -288,6 +324,23 @@ def _check_properties():
     b = topsis(matrix, [5.0, 5.0], directions)["closeness"]
     assert np.allclose(a, b)
     print("weight scaling       invariant to a common factor               ok")
+
+    # Min-max: the middle alternative is 4/9 along both axes, symmetric between
+    # the ideals, so CC = 0.5;
+    # and the dominant/dominated alternatives still score 1 and 0.
+    mm = topsis(matrix, [0.5, 0.5], directions, normalisation="minmax")["closeness"]
+    assert np.allclose(mm, [1.0, 0.5, 0.0], atol=1e-9), mm
+    print(f"min-max              {mm[0]:.3f} / {mm[1]:.3f} / {mm[2]:.3f}"
+          "                          ok")
+
+    # Pareto front: (10,1) dominates (5,5) and (1,10); add a trade-off point.
+    front = pareto_front([[10, 1], [5, 5], [1, 10], [12, 3]], directions)
+    assert front == [0, 3], front
+    print("pareto front         dominated alternatives removed             ok")
+
+    shares = first_place_shares(matrix, directions, n_samples=200)
+    assert np.isclose(shares[0], 1.0) and np.isclose(shares.sum(), 1.0), shares
+    print("first-place shares   dominant alternative wins every weighting  ok")
 
 
 def _self_test():

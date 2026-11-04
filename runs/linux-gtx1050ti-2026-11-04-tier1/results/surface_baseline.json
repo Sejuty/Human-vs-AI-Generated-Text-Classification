@@ -1,0 +1,43 @@
+{
+  "length only": {
+    "accuracy": 0.8583473861720068,
+    "f1": 0.8719512195121951,
+    "sensitivity": 0.910828025477707,
+    "specificity": 0.7992831541218638,
+    "false_accusation_rate": 0.2007168458781362
+  },
+  "formatting only": {
+    "accuracy": 0.9055649241146712,
+    "f1": 0.9176470588235295,
+    "sensitivity": 0.9936305732484076,
+    "specificity": 0.8064516129032258,
+    "false_accusation_rate": 0.19354838709677424
+  },
+  "all surface features": {
+    "accuracy": 0.93929173693086,
+    "f1": 0.945288753799392,
+    "sensitivity": 0.9904458598726115,
+    "specificity": 0.8817204301075269,
+    "false_accusation_rate": 0.11827956989247312
+  },
+  "class_means": {
+    "AI": {
+      "log_chars": 6.8695,
+      "log_words": 5.1092,
+      "newlines": 1.8344,
+      "space_before_punct": 0.0032,
+      "opener": 0.2229,
+      "digits": 2.7006,
+      "caps_ratio": 0.0166
+    },
+    "human": {
+      "log_chars": 6.0853,
+      "log_words": 4.4762,
+      "newlines": 0.0968,
+      "space_before_punct": 9.8638,
+      "opener": 0.0251,
+      "digits": 3.0,
+      "caps_ratio": 0.019
+    }
+  }
+}

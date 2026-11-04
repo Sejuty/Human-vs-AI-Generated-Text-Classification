@@ -30,7 +30,35 @@ def evaluate(y_true, y_pred):
         "f1": float(f1),
         "sensitivity": float(sensitivity),
         "specificity": float(specificity),
+        # Share of human texts flagged as AI: the error that accuses a person.
+        "false_accusation_rate": float(1.0 - specificity) if (tn + fp) else 0.0,
     }
+
+
+def mcnemar_holm(y_true, predictions):
+    """Exact two-sided McNemar test for every pair of models, Holm-corrected.
+    `predictions` maps model name -> predicted labels on the same rows."""
+    from itertools import combinations
+
+    from scipy.stats import binomtest
+
+    y_true = np.asarray(y_true)
+    rows = []
+    for a, b in combinations(predictions, 2):
+        ok_a = np.asarray(predictions[a]) == y_true
+        ok_b = np.asarray(predictions[b]) == y_true
+        n_ab, n_ba = int((ok_a & ~ok_b).sum()), int((~ok_a & ok_b).sum())
+        p = binomtest(n_ab, n_ab + n_ba).pvalue if n_ab + n_ba else 1.0
+        rows.append({"a": a, "b": b, "b_count": n_ab, "c_count": n_ba, "p": float(p)})
+
+    # Holm: compare the k-th smallest p against alpha / (m - k); stop at the
+    # first failure, after which nothing is significant.
+    m, still_rejecting = len(rows), True
+    for k, row in enumerate(sorted(rows, key=lambda r: r["p"])):
+        row["holm_threshold"] = 0.05 / (m - k)
+        still_rejecting = still_rejecting and row["p"] < row["holm_threshold"]
+        row["significant_holm"] = still_rejecting
+    return rows
 
 
 def confusion(y_true, y_pred):

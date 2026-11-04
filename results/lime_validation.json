@@ -1,112 +1,122 @@
 {
   "LogisticRegression": {
     "faithfulness": {
-      "mean_drop": 0.1510953693156557,
-      "min_drop": 0.10657960214681694,
-      "n_texts": 8,
-      "median_sharpness": 0.05950039112337828,
-      "mean_confidence": 0.7396551856218485,
-      "confidence_sharpness_r": 0.10933240608337688
+      "mean_drop": 0.13392875299717338,
+      "min_drop": 0.035666352772685705,
+      "random_words_mean_drop": 0.0068865213096859345,
+      "frequent_words_mean_drop": 0.006802082669658529,
+      "n_texts": 100,
+      "median_sharpness": 0.05933752944491573,
+      "mean_confidence": 0.7228184543939478,
+      "confidence_sharpness_r": 0.14322949613059938
     },
     "stability": {
-      "mean_weight_correlation": 0.9502188897405217,
-      "min_weight_correlation": 0.7485204201413884,
-      "mean_word_overlap": 0.9666666666666668,
+      "mean_weight_correlation": 0.9911049762572558,
+      "min_weight_correlation": 0.9625759592225885,
+      "mean_word_overlap": 0.9066666666666666,
       "n_seeds": 3,
-      "n_texts": 4
+      "n_texts": 20
     },
     "register": {
-      "positive": 4,
-      "checked": 5,
-      "rate": 0.8
+      "positive": 0,
+      "checked": 0,
+      "rate": NaN
     }
   },
   "LinearSVM": {
     "faithfulness": {
-      "mean_drop": 0.19431429574450815,
-      "min_drop": 0.013642491160958059,
-      "n_texts": 8,
-      "median_sharpness": 0.11139536033534098,
-      "mean_confidence": 0.979319296419853,
-      "confidence_sharpness_r": -0.4364344115111825
+      "mean_drop": 0.23319437582524863,
+      "min_drop": 0.0003870141133252014,
+      "random_words_mean_drop": 0.007087370229589068,
+      "frequent_words_mean_drop": 0.023661957848020432,
+      "n_texts": 100,
+      "median_sharpness": 0.07260578991746859,
+      "mean_confidence": 0.9530211723144849,
+      "confidence_sharpness_r": -0.4459360659639833
     },
     "stability": {
-      "mean_weight_correlation": 0.9319080119632774,
-      "min_weight_correlation": 0.5630800194783564,
-      "mean_word_overlap": 0.775,
+      "mean_weight_correlation": 0.9769237896665244,
+      "min_weight_correlation": 0.8345074771435016,
+      "mean_word_overlap": 0.7116666666666666,
       "n_seeds": 3,
-      "n_texts": 4
+      "n_texts": 20
     },
     "register": {
-      "positive": 2,
-      "checked": 3,
-      "rate": 0.6666666666666666
+      "positive": 0,
+      "checked": 0,
+      "rate": NaN
     }
   },
   "XGBoost": {
     "faithfulness": {
-      "mean_drop": 0.19893129914999008,
-      "min_drop": 0.00810694694519043,
-      "n_texts": 8,
-      "median_sharpness": 0.18626822591209904,
-      "mean_confidence": 0.9892833530902863,
-      "confidence_sharpness_r": 0.4894684668115626
+      "mean_drop": 0.36145279007498177,
+      "min_drop": 0.0009356141090393066,
+      "random_words_mean_drop": 0.0221973517537117,
+      "frequent_words_mean_drop": 0.0956312104081735,
+      "n_texts": 100,
+      "median_sharpness": 0.08928363734892217,
+      "mean_confidence": 0.9457175052165985,
+      "confidence_sharpness_r": -0.09559183309145293
     },
     "stability": {
-      "mean_weight_correlation": 0.8158221542174369,
-      "min_weight_correlation": 0.4645564855904953,
-      "mean_word_overlap": 0.7833333333333333,
+      "mean_weight_correlation": 0.9100874072239431,
+      "min_weight_correlation": 0.17953993135790544,
+      "mean_word_overlap": 0.7550000000000001,
       "n_seeds": 3,
-      "n_texts": 4
+      "n_texts": 20
     },
     "register": {
-      "positive": 4,
-      "checked": 4,
-      "rate": 1.0
+      "positive": 0,
+      "checked": 0,
+      "rate": NaN
     }
   },
   "LogisticRegression-Content": {
     "faithfulness": {
-      "mean_drop": 0.13456849367788454,
-      "min_drop": 0.07066912567842376,
-      "n_texts": 8,
-      "median_sharpness": 0.06464107163446142,
-      "mean_confidence": 0.6537003274214145,
-      "confidence_sharpness_r": -0.09827178834678713
+      "mean_drop": 0.12798189880380223,
+      "min_drop": 0.04084818763220566,
+      "random_words_mean_drop": 0.005160119222729837,
+      "frequent_words_mean_drop": -0.001684858193499823,
+      "n_texts": 100,
+      "median_sharpness": 0.053694608230683616,
+      "mean_confidence": 0.6707852257785482,
+      "confidence_sharpness_r": 0.19932475018374984
     },
     "stability": {
-      "mean_weight_correlation": 0.9969836640399837,
-      "min_weight_correlation": 0.9927323407127318,
-      "mean_word_overlap": 0.9583333333333334,
+      "mean_weight_correlation": 0.9949158658124809,
+      "min_weight_correlation": 0.9662486080623764,
+      "mean_word_overlap": 0.9333333333333333,
       "n_seeds": 3,
-      "n_texts": 4
+      "n_texts": 20
     },
     "register": {
-      "positive": 2,
-      "checked": 2,
-      "rate": 1.0
+      "positive": 0,
+      "checked": 0,
+      "rate": NaN
     }
   },
   "DistilBERT": {
     "faithfulness": {
-      "mean_drop": 0.13324237504275516,
-      "min_drop": 0.0003077983856201172,
-      "n_texts": 8,
-      "median_sharpness": 0.24521578826939905,
-      "mean_confidence": 0.9988593459129333,
-      "confidence_sharpness_r": -0.1727361348844773
+      "mean_drop": 0.20724357635481283,
+      "min_drop": -0.043296217918395996,
+      "random_words_mean_drop": 0.013605469763278961,
+      "frequent_words_mean_drop": 0.1553900716127828,
+      "n_texts": 100,
+      "median_sharpness": 0.0594105608739688,
+      "mean_confidence": 0.9848021602630616,
+      "confidence_sharpness_r": 0.11687345145615124
     },
     "stability": {
-      "mean_weight_correlation": 0.5441514782361729,
-      "min_weight_correlation": -0.3061275550512396,
-      "mean_word_overlap": 0.5583333333333332,
+      "mean_weight_correlation": 0.782166831729233,
+      "min_weight_correlation": -0.6744811008028456,
+      "mean_word_overlap": 0.5399999999999999,
       "n_seeds": 3,
-      "n_texts": 4
+      "n_texts": 20
     },
     "register": {
-      "positive": 2,
-      "checked": 3,
-      "rate": 0.6666666666666666
+      "positive": 0,
+      "checked": 0,
+      "rate": NaN
     }
   }
 }

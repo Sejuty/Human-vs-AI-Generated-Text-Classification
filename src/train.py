@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.pipeline import Pipeline
 
-from paths import BASELINE_MODEL, TEST_CSV, TRAIN_CSV, ensure_dirs
+from paths import BASELINE_MODEL, VAL_CSV, TRAIN_CSV, ensure_dirs
 
 
 def build_vectorizer(stop_words=None):
@@ -52,20 +52,20 @@ def print_top_words_per_class(pipeline, top_n=15):
 def main():
     ensure_dirs()
     train_df = pd.read_csv(TRAIN_CSV)
-    test_df = pd.read_csv(TEST_CSV)
+    val_df = pd.read_csv(VAL_CSV)
 
     pipeline = build_pipeline()
     pipeline.fit(train_df["text"], train_df["label"])
 
-    predictions = pipeline.predict(test_df["text"])
+    predictions = pipeline.predict(val_df["text"])
 
-    print(f"Accuracy: {accuracy_score(test_df['label'], predictions):.3f}")
+    print(f"Accuracy: {accuracy_score(val_df['label'], predictions):.3f}")
     print("\nPer-class precision/recall/F1:")
-    print(classification_report(test_df["label"], predictions, target_names=["human", "ai"]))
+    print(classification_report(val_df["label"], predictions, target_names=["human", "ai"]))
 
     print("Confusion matrix (rows=true, columns=predicted; order = [human, ai]):")
     labels = pipeline.named_steps["clf"].classes_
-    cm = confusion_matrix(test_df["label"], predictions, labels=labels)
+    cm = confusion_matrix(val_df["label"], predictions, labels=labels)
     cm_df = pd.DataFrame(cm, index=["human", "ai"], columns=["human", "ai"])
     print(cm_df)
 

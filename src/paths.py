@@ -15,7 +15,8 @@ EXPLANATIONS_DIR = ROOT / "explanations"
 # Datasets
 DATASET_CSV = DATA_DIR / "dataset.csv"
 TRAIN_CSV = DATA_DIR / "train.csv"
-TEST_CSV = DATA_DIR / "test.csv"
+VAL_CSV = DATA_DIR / "val.csv"      # model selection is measured here
+TEST_CSV = DATA_DIR / "test.csv"    # touched only for the final report
 
 # Trained models
 BASELINE_MODEL = MODELS_DIR / "classifier.joblib"
@@ -28,6 +29,10 @@ SELECTED_JSON = MODELS_DIR / "selected.json"
 # Measurements and analysis
 DECISION_MATRIX = RESULTS_DIR / "decision_matrix.json"
 LIME_VALIDATION = RESULTS_DIR / "lime_validation.json"
+SIGNIFICANCE = RESULTS_DIR / "significance.json"
+SURFACE_BASELINE = RESULTS_DIR / "surface_baseline.json"
+LIME_GROUND_TRUTH = RESULTS_DIR / "lime_ground_truth.json"
+REPEATED_SPLITS = RESULTS_DIR / "repeated_splits.json"
 
 # Transient scratch space for the transformer trainer.
 TRAINER_CACHE = ROOT / ".cache" / "trainer"
