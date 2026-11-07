@@ -1,6 +1,8 @@
 # Re-run and Handoff Plan
 
-Everything needed to continue this project on another machine (the Apple M4 at home) without re-planning. Last updated 2026-11-04.
+Everything needed to continue this project on another machine (the Apple M4 at home) without re-planning. Last updated 2026-11-07.
+
+> **Status 2026-11-07:** §3–§7 done on the M4. All red numbers in the paper are M4 values; sentences whose verdict changed (no Holm-significant pairs, fuzzy keeps Linear SVM without content share, crossover 0.255/0.315, DistilBERT most accurate on validation, fuzzy wins 5/5 splits) were rewritten and are also red. The hardware paragraph was removed from the paper. Next: review the red text, switch `\todo` off, compile on Overleaf (§8).
 
 ## 0. Start here
 
@@ -190,7 +192,7 @@ Revised question for Tier 2: *does the detector chosen by multi-criteria selecti
 | (paper) | Apple M4 (MPS), Python 3.9.6 | old random 80/20 | 0.9817 | LinearSVM | original paper numbers |
 | 2026-11-04 | Linux x86, GTX 1050 Ti (CUDA 12.6), Python 3.12 | old random 80/20 | 0.9850 | LinearSVM | `runs/linux-gtx1050ti-2026-11-04/` |
 | 2026-11-04 | same Linux machine | **Tier 1 grouped** | 0.9629 test | LinearSVM | `runs/linux-gtx1050ti-2026-11-04-tier1/` |
-| | Apple M4 | Tier 1 grouped | | | |
+| 2026-11-07 | Apple M4 (MPS), macOS 15.7.4, Python 3.9.6 | **Tier 1 grouped** | 0.9629 test / 0.9627 val | LinearSVM | `runs/m4-2026-11-07/` |
 
 ### What the first (old-split) Linux re-run found
 

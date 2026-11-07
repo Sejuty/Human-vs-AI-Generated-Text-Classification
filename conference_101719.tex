@@ -15,9 +15,9 @@
 % On Overleaf, upload them next to this file; locally they live in docs/figures/.
 \graphicspath{{./}{docs/figures/}}
 
-% Red = measured on the Linux re-run (GTX 1050 Ti, 2026-11-04) and still to be
-% replaced by the Apple M4 value. See RERUN_PLAN.md section 8. When every red
-% number has been replaced, change this line to \newcommand{\todo}[1]{#1}.
+% Red = Apple M4 values (run 2026-11-07, runs/m4-2026-11-07/) and sentences
+% rewritten after that run, awaiting review. When reviewed, change this line
+% to \newcommand{\todo}[1]{#1}.
 \newcommand{\todo}[1]{\textcolor{red}{#1}}
 
 \begin{document}
@@ -31,7 +31,7 @@ Dhaka, Bangladesh}}
 \maketitle
 
 \begin{abstract}
-Detectors of AI-generated text are usually chosen on accuracy alone. This paper asks whether that choice survives once false accusations of human authors, inference cost and explanation quality are measured, and whether the explanations can be trusted. Four detectors (Logistic Regression, Linear SVM, XGBoost and a fine-tuned DistilBERT) are trained on a balanced 3,000-answer sample of the HC3 corpus, split by source question so that no question contributes to both training and evaluation. DistilBERT is the most accurate (\todo{96.3\%} test accuracy) but, after Holm correction, not significantly better than Linear SVM, and it wrongly flags the most human answers (\todo{7.2\%}). TOPSIS and Fuzzy TOPSIS over six criteria measured on a separate validation split both select Linear SVM. The choice holds while the quality criteria receive more than about \todo{half} of the weight, wins \todo{59\%} of 10,000 random weightings and \todo{3} of 5 re-drawn splits, but reverses if the explanation-readability criterion is removed. LIME explanations agree with exactly computable attributions (rank correlation \todo{0.84--0.96}) and beat random-word deletion \todo{15- to 33-fold}, though DistilBERT's are unstable across seeds. Two cautions qualify the detection results: seven surface features such as spacing before punctuation reach \todo{93.9\%} accuracy, so HC3 is separable by formatting alone, and function words carry nearly as much signal as content words. The most accurate detector is not the one selected, and the selection is only as robust as its weights.
+Detectors of AI-generated text are usually chosen on accuracy alone. This paper asks whether that choice survives once false accusations of human authors, inference cost and explanation quality are measured, and whether the explanations can be trusted. Four detectors (Logistic Regression, Linear SVM, XGBoost and a fine-tuned DistilBERT) are trained on a balanced 3,000-answer sample of the HC3 corpus, split by source question so that no question contributes to both training and evaluation. DistilBERT is the most accurate (\todo{96.3\%} test accuracy) but, after Holm correction, not significantly better than Linear SVM, and it wrongly flags the most human answers (\todo{7.2\%}). TOPSIS and Fuzzy TOPSIS over six criteria measured on a separate validation split both select Linear SVM. \todo{The choice holds while the quality criteria receive more than about a quarter of the weight, wins 82\% of 10,000 random weightings and 3 of 5 re-drawn splits under TOPSIS (all 5 under Fuzzy TOPSIS), but under crisp TOPSIS it changes if the explanation-readability criterion is removed.} LIME explanations agree with exactly computable attributions (rank correlation \todo{0.84--0.95}) and beat random-word deletion \todo{13- to 30-fold}, though DistilBERT's are unstable across seeds. Two cautions qualify the detection results: seven surface features such as spacing before punctuation reach \todo{93.9\%} accuracy, so HC3 is separable by formatting alone, and function words carry nearly as much signal as content words. The most accurate detector is not the one selected, and the selection is only as robust as its weights.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -144,10 +144,6 @@ Three criteria describe cost. Latency is measured one text at a time rather than
 
 The sixth criterion, \emph{explanation content share}, is the percentage of total absolute LIME weight falling on words that are not English stop words, averaged over the same 100 explanations. It measures composition rather than speed: an explanation consisting of \textit{the}, \textit{and} and \textit{is} is produced as quickly as one consisting of domain vocabulary but is harder for a reader to act upon. Section~\ref{sec:composition} shows that function-word weight is nevertheless a faithful report of what the models use, so content share should be read as a preference for readable explanations rather than as a measure of their correctness.
 
-% Red numbers below come from the Linux re-run (Python 3.12, CUDA GTX 1050 Ti);
-% this paragraph describes the platform the final numbers will come from.
-All measurements were collected on an Apple M4 running macOS 15.7.4, with Python 3.9.6, scikit-learn 1.6.1, XGBoost 2.1.4, PyTorch 2.8.0 and Transformers 4.57.6. The classical models execute on the CPU and DistilBERT on the Metal (MPS) backend, so the DistilBERT timings are GPU-accelerated and a CPU-only deployment would widen the gap rather than narrow it.
-
 \subsection{Model Selection Using TOPSIS and Fuzzy TOPSIS}
 \label{sec:selection}
 TOPSIS~\cite{b11} and Fuzzy TOPSIS~\cite{b12} were used to rank the candidates over the six criteria: accuracy and content share as benefit criteria to be maximised, and false-accusation rate, latency, model size and explanation time as cost criteria to be minimised. Latency, size and explanation time genuinely conflict with accuracy, and that conflict is what gives a multi-criteria method something to resolve; the false-accusation rate adds the direction of error that accuracy hides. The ablation is excluded from the ranking, since its content share follows from its construction.
@@ -246,17 +242,17 @@ Table~\ref{tab:classification} reports accuracy and false-accusation rate on the
 \toprule
 \textbf{Model} & \textbf{Acc.} & \textbf{95\% CI} & \textbf{FAR} & \textbf{95\% CI} & \textbf{Sens.} \\
 \midrule
-Logistic Regression & \todo{0.9359} & \todo{[0.917, 0.955]} & \todo{0.054} & \todo{[0.030, 0.082]} & \todo{0.9268} \\
-Linear SVM & \todo{0.9494} & \todo{[0.933, 0.966]} & \todo{0.057} & \todo{[0.032, 0.085]} & \todo{0.9554} \\
-XGBoost & \todo{0.9207} & \todo{[0.897, 0.943]} & \todo{\textbf{0.047}} & \todo{[0.023, 0.076]} & \todo{0.8917} \\
-DistilBERT & \todo{\textbf{0.9629}} & \todo{[0.948, 0.978]} & \todo{0.072} & \todo{[0.043, 0.102]} & \todo{\textbf{0.9936}} \\
+Logistic Regression & \todo{0.9342} & \todo{[0.914, 0.954]} & \todo{0.057} & \todo{[0.032, 0.087]} & \todo{0.9268} \\
+Linear SVM & \todo{0.9477} & \todo{[0.931, 0.965]} & \todo{0.061} & \todo{[0.033, 0.089]} & \todo{0.9554} \\
+XGBoost & \todo{0.9292} & \todo{[0.909, 0.949]} & \todo{\textbf{0.036}} & \todo{[0.015, 0.060]} & \todo{0.8981} \\
+DistilBERT & \todo{\textbf{0.9629}} & \todo{[0.948, 0.976]} & \todo{0.072} & \todo{[0.042, 0.102]} & \todo{\textbf{0.9936}} \\
 \midrule
 LR--Content (abl.) & \todo{0.9056} & \todo{[0.882, 0.927]} & \todo{0.090} & \todo{[0.058, 0.125]} & \todo{0.9013} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-DistilBERT is the most accurate and misses almost no AI-generated text (\todo{2} of 314), but it also makes the most false accusations: \todo{20} of 279 human answers (\todo{7.2\%}) are flagged as AI, against \todo{13} to \todo{16} for the classical models. Its accuracy advantage is therefore bought entirely in the less harmful direction. XGBoost makes the fewest false accusations but misses the most AI text. DistilBERT reaches its result while observing only the first 256 word-piece tokens of each answer, whereas the TF-IDF models see the full text.
+DistilBERT is the most accurate and misses almost no AI-generated text (\todo{2} of 314), but it also makes the most false accusations: \todo{20} of 279 human answers (\todo{7.2\%}) are flagged as AI, against \todo{10} to \todo{17} for the classical models. Its accuracy advantage is therefore bought entirely in the less harmful direction. XGBoost makes the fewest false accusations but misses the most AI text. DistilBERT reaches its result while observing only the first 256 word-piece tokens of each answer, whereas the TF-IDF models see the full text.
 
 The question-grouped split removes most of the transformer's apparent lead. On an earlier version of this study that split answers at random, DistilBERT reached about 0.98 accuracy and the McNemar tests below separated it from every classical model; with answers to the same question kept together, its accuracy falls to \todo{0.963} while the linear models change by less than a point. The random split had rewarded recognising near-copies of training answers, which a fine-tuned transformer does especially well.
 
@@ -277,14 +273,14 @@ Surface: length only (2 features) & \todo{0.858} & \todo{0.201} \\
 Surface: formatting only (5 features) & \todo{0.906} & \todo{0.194} \\
 Surface: all 7 features & \todo{0.939} & \todo{0.118} \\
 \midrule
-LR, TF-IDF, full vocabulary & \todo{0.936} & \todo{0.054} \\
+LR, TF-IDF, full vocabulary & \todo{0.934} & \todo{0.057} \\
 LR, content words only & \todo{0.906} & \todo{0.090} \\
 LR, function words only & \todo{0.902} & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The \texttt{URL\_n} placeholders, by contrast, turn out to matter little once the split is grouped: training and testing the baseline with and without them gives the same test accuracy (\todo{0.9359} in both cases).
+The \texttt{URL\_n} placeholders, by contrast, turn out to matter little once the split is grouped: \todo{training and testing the baseline with and without them changes its test accuracy by a single answer (0.9359 with, 0.9342 without).}
 
 \subsection{Statistical Significance Analysis}
 \label{sec:significance}
@@ -300,19 +296,19 @@ The bootstrap intervals in Table~\ref{tab:classification} overlap for every pair
 \toprule
 \textbf{Comparison} & $b$ & $c$ & $p$ & \textbf{Holm} \\
 \midrule
-Log.\ Reg.\ vs.\ Linear SVM & \todo{5} & \todo{13} & \todo{0.096} & -- \\
-Log.\ Reg.\ vs.\ XGBoost & \todo{23} & \todo{14} & \todo{0.19} & -- \\
-Log.\ Reg.\ vs.\ DistilBERT & \todo{16} & \todo{32} & \todo{0.029} & -- \\
-Linear SVM vs.\ XGBoost & \todo{27} & \todo{10} & \todo{0.0076} & \todo{sig.} \\
-Linear SVM vs.\ DistilBERT & \todo{15} & \todo{23} & \todo{0.26} & -- \\
-XGBoost vs.\ DistilBERT & \todo{16} & \todo{41} & \todo{0.0013} & \todo{sig.} \\
+Log.\ Reg.\ vs.\ Linear SVM & \todo{4} & \todo{12} & \todo{0.077} & -- \\
+Log.\ Reg.\ vs.\ XGBoost & \todo{22} & \todo{19} & \todo{0.76} & -- \\
+Log.\ Reg.\ vs.\ DistilBERT & \todo{16} & \todo{33} & \todo{0.021} & -- \\
+Linear SVM vs.\ XGBoost & \todo{24} & \todo{13} & \todo{0.099} & \todo{--} \\
+Linear SVM vs.\ DistilBERT & \todo{15} & \todo{24} & \todo{0.20} & -- \\
+XGBoost vs.\ DistilBERT & \todo{17} & \todo{37} & \todo{0.0091} & \todo{--} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Only two differences survive correction: Linear SVM and DistilBERT are each more accurate than XGBoost. DistilBERT is not significantly more accurate than Linear SVM (\todo{$p = 0.26$}); its advantage over Logistic Regression (\todo{$p = 0.029$}) would pass an uncorrected test but not the corrected one. On this test split the accuracy ordering of the three strongest candidates is therefore not established, which is itself a reason to decide between them on the other criteria.
+\todo{No difference survives correction. The closest, DistilBERT against XGBoost ($p = 0.0091$), narrowly misses the first Holm threshold of $0.05/6 \approx 0.0083$.} DistilBERT is not significantly more accurate than Linear SVM (\todo{$p = 0.20$}); its advantage over Logistic Regression (\todo{$p = 0.021$}) would pass an uncorrected test but not the corrected one. On this test split the accuracy ordering of the \todo{candidates} is therefore not established, which is itself a reason to decide between them on the other criteria.
 
-Table~\ref{tab:repeated} shows the same comparison over five re-drawn question-grouped splits. The ordering of mean accuracy is stable (DistilBERT, then Linear SVM, Logistic Regression, XGBoost), and the gap between DistilBERT and Linear SVM, about \todo{1.8} points, is roughly twice the split-to-split standard deviation. The false-accusation rates, by contrast, overlap almost completely: across splits no candidate reliably makes fewer false accusations than another.
+Table~\ref{tab:repeated} shows the same comparison over five re-drawn question-grouped splits. The ordering of mean accuracy is stable (DistilBERT, then Linear SVM, Logistic Regression, XGBoost), and the gap between DistilBERT and Linear SVM, about \todo{2.3} points, is \todo{three to four times} the split-to-split standard deviation. The false-accusation rates, by contrast, overlap almost completely: across splits no candidate reliably makes fewer false accusations than another\todo{, and DistilBERT, which makes the most on the main test split, has the lowest mean rate over the five further splits}.
 
 \begin{table}[t]
 \caption{Test Results over Five Further Question-Grouped Splits (Mean $\pm$ Standard Deviation) and Number of Splits on Which Each Model Ranks First}
@@ -324,10 +320,10 @@ Table~\ref{tab:repeated} shows the same comparison over five re-drawn question-g
 \toprule
 \textbf{Model} & \textbf{Accuracy} & \textbf{FAR} & \textbf{TOPSIS} & \textbf{Fuzzy} \\
 \midrule
-Logistic Regression & \todo{0.923 $\pm$ 0.010} & \todo{0.057 $\pm$ 0.015} & \todo{2/5} & \todo{1/5} \\
-Linear SVM & \todo{0.948 $\pm$ 0.006} & \todo{0.057 $\pm$ 0.015} & \todo{3/5} & \todo{3/5} \\
-XGBoost & \todo{0.911 $\pm$ 0.014} & \todo{0.048 $\pm$ 0.011} & \todo{0/5} & \todo{1/5} \\
-DistilBERT & \todo{0.966 $\pm$ 0.008} & \todo{0.055 $\pm$ 0.014} & \todo{0/5} & \todo{0/5} \\
+Logistic Regression & \todo{0.922 $\pm$ 0.010} & \todo{0.059 $\pm$ 0.016} & \todo{1/5} & \todo{0/5} \\
+Linear SVM & \todo{0.948 $\pm$ 0.007} & \todo{0.057 $\pm$ 0.016} & \todo{3/5} & \todo{5/5} \\
+XGBoost & \todo{0.909 $\pm$ 0.010} & \todo{0.048 $\pm$ 0.015} & \todo{1/5} & \todo{0/5} \\
+DistilBERT & \todo{0.971 $\pm$ 0.005} & \todo{0.046 $\pm$ 0.010} & \todo{0/5} & \todo{0/5} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -338,7 +334,7 @@ Table~\ref{tab:criteria} and Fig.~\ref{fig:criteria} report the six criteria as 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{criteria_comparison.png}
-\caption{The decision criteria on the validation split. The cost criteria are plotted on logarithmic axes because they span up to \todo{285}-fold, whereas accuracy differs by under \todo{five} points.}
+\caption{The decision criteria on the validation split. The cost criteria are plotted on logarithmic axes because they span up to \todo{285}-fold, whereas accuracy differs by under \todo{four} points.}
 \label{fig:criteria}
 \end{figure*}
 
@@ -352,17 +348,17 @@ Table~\ref{tab:criteria} and Fig.~\ref{fig:criteria} report the six criteria as 
 \toprule
 \textbf{Model} & \textbf{Acc.} & \textbf{FAR} & \textbf{Lat.\ (ms)} & \textbf{Size (MB)} & \textbf{LIME (s)} & \textbf{Content (\%)} \\
 \midrule
-Log.\ Reg. & \todo{0.9400} & \todo{0.060} & \todo{1.62} & \todo{0.90} & \todo{0.37} & \todo{29.4} \\
-Linear SVM & \todo{0.9607} & \todo{0.052} & \todo{5.21} & \todo{1.51} & \todo{0.32} & \todo{37.7} \\
-XGBoost & \todo{0.9172} & \todo{0.056} & \todo{2.77} & \todo{1.20} & \todo{0.33} & \todo{24.0} \\
-DistilBERT & \todo{0.9586} & \todo{0.076} & \todo{20.64} & \todo{256.33} & \todo{21.57} & \todo{45.7} \\
+Log.\ Reg. & \todo{0.9420} & \todo{0.056} & \todo{0.31} & \todo{0.90} & \todo{0.09} & \todo{30.0} \\
+Linear SVM & \todo{0.9607} & \todo{0.052} & \todo{1.23} & \todo{1.51} & \todo{0.09} & \todo{37.6} \\
+XGBoost & \todo{0.9234} & \todo{0.052} & \todo{0.66} & \todo{1.20} & \todo{0.09} & \todo{26.2} \\
+DistilBERT & \todo{0.9627} & \todo{0.068} & \todo{20.41} & \todo{256.33} & \todo{13.86} & \todo{41.5} \\
 \midrule
-LR--Content & \todo{0.8861} & \todo{0.152} & \todo{1.05} & \todo{0.93} & \todo{0.25} & \todo{100.0} \\
+LR--Content & \todo{0.8923} & \todo{0.148} & \todo{0.36} & \todo{0.93} & \todo{0.07} & \todo{99.9} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-On the validation split Linear SVM is the most accurate candidate and makes the fewest false accusations; DistilBERT is within a fraction of a point on accuracy but is \todo{13} times slower, \todo{285} times larger and \todo{66} times more expensive to explain than the cheapest candidate on each criterion. Table~\ref{tab:ranking} gives the resulting rankings.
+\todo{On the validation split DistilBERT is the most accurate candidate, but by a single answer (465 against Linear SVM's 464 of 483), and it makes the most false accusations (17 of 250, against 13 for Linear SVM and XGBoost); it is also} \todo{66} times slower, \todo{285} times larger and \todo{161} times more expensive to explain than the cheapest candidate on each criterion. Table~\ref{tab:ranking} gives the resulting rankings.
 
 \begin{table}[t]
 \caption{TOPSIS and Fuzzy TOPSIS Rankings at the Weights of Table~\ref{tab:weights}}
@@ -373,17 +369,17 @@ On the validation split Linear SVM is the most accurate candidate and makes the 
 \toprule
 \textbf{Rank} & \textbf{Model} & \textbf{TOPSIS CC} & \textbf{Fuzzy CC} \\
 \midrule
-1 & Linear SVM & \todo{0.8593} & \todo{0.8532} \\
-2 & Logistic Regression & \todo{0.8126} & \todo{0.6097} \\
-3 & XGBoost & \todo{0.7658} & \todo{0.5775} \\
-4 & DistilBERT & \todo{0.2271} & \todo{0.3903} \\
+1 & Linear SVM & \todo{0.9434} & \todo{0.9039} \\
+2 & Logistic Regression & \todo{0.8641} & \todo{0.6457} \\
+3 & XGBoost & \todo{0.8291} & \todo{0.6160} \\
+4 & DistilBERT & \todo{0.1696} & \todo{0.3543} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Both methods rank Linear SVM first and DistilBERT last, and agree on the complete ordering. Three features deserve comment. First, Linear SVM's wide fuzzy margin rests on a category boundary: its validation accuracy (\todo{464} of 483) clears the 95\% threshold of Table~\ref{tab:bands} with \todo{five} answers to spare and is rated outstanding, whereas Logistic Regression and XGBoost are rated excellent. Second, all four candidates fall in the same false-accusation band (5--10\%, very good), so Fuzzy TOPSIS cannot see the differences on that criterion at all; Linear SVM is \todo{one} answer away from the band above. Third, DistilBERT's low crisp coefficient reflects the scale of its cost disadvantage under vector normalisation, where its 256\,MB dominates the size column, rather than a correspondingly large difference in merit.
 
-Ranked alongside the candidates, the ablation would attain a crisp closeness of \todo{0.704} and be selected, ahead of Linear SVM at \todo{0.676}, despite the lowest accuracy and the highest false-accusation rate of any model. Its lead comes from a content share of \todo{100\%} guaranteed by its construction, which is why it is reported rather than ranked.
+Ranked alongside the candidates, the ablation would attain a crisp closeness of \todo{0.707} and be selected, ahead of Linear SVM at \todo{0.697}, despite the lowest accuracy and the highest false-accusation rate of any model. Its lead comes from a content share of \todo{99.9\%, all but guaranteed} by its construction, which is why it is reported rather than ranked.
 
 \subsection{Robustness of the Selection}
 \label{sec:sensitivity}
@@ -402,14 +398,14 @@ Table~\ref{tab:robust} and Fig.~\ref{fig:sensitivity} summarise how the selectio
 Stated weights (Table~\ref{tab:weights}) & Linear SVM & Linear SVM \\
 Uniform weights & \todo{Linear SVM} & \todo{Linear SVM} \\
 Quality-led weights & \todo{Linear SVM} & \todo{Linear SVM} \\
-Without content share & \todo{XGBoost} & \todo{Log.\ Reg.} \\
+Without content share & \todo{XGBoost} & \todo{Linear SVM} \\
 Min-max normalisation & \todo{Linear SVM} & -- \\
-Quality weight $<$ \todo{0.505} / \todo{0.395} & \todo{Log.\ Reg.} & \todo{Log.\ Reg.} \\
-Five re-drawn splits & \todo{SVM 3, LR 2} & \todo{SVM 3, LR 1, XGB 1} \\
+Quality weight $<$ \todo{0.255} / \todo{0.315} & \todo{Log.\ Reg.} & \todo{Log.\ Reg.} \\
+Five re-drawn splits & \todo{SVM 3, LR 1, XGB 1} & \todo{SVM 5} \\
 \midrule
 \multicolumn{3}{l}{Share of 10,000 random weightings won} \\
-\quad vector normalisation & \multicolumn{2}{l}{\todo{SVM 58.8\%, LR 35.5\%, XGB 5.0\%, DistilBERT 0.7\%}} \\
-\quad min-max normalisation & \multicolumn{2}{l}{\todo{SVM 90.1\%, LR 5.4\%, DistilBERT 3.8\%, XGB 0.7\%}} \\
+\quad vector normalisation & \multicolumn{2}{l}{\todo{SVM 82.2\%, LR 13.3\%, XGB 4.4\%, DistilBERT 0.1\%}} \\
+\quad min-max normalisation & \multicolumn{2}{l}{\todo{SVM 98.1\%, DistilBERT 1.5\%, LR 0.2\%, XGB 0.2\%}} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -417,19 +413,19 @@ Five re-drawn splits & \todo{SVM 3, LR 2} & \todo{SVM 3, LR 1, XGB 1} \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{sensitivity.png}
-\caption{Sensitivity of the ranking to the quality/cost weight balance under TOPSIS (left) and Fuzzy TOPSIS (right). Dashed lines mark changes of winner: Logistic Regression ranks first below a quality weight of about \todo{0.51} (TOPSIS) or \todo{0.40} (Fuzzy TOPSIS), and Linear SVM above it. The stated weighting places 0.632 on quality.}
+\caption{Sensitivity of the ranking to the quality/cost weight balance under TOPSIS (left) and Fuzzy TOPSIS (right). Dashed lines mark changes of winner: Logistic Regression ranks first below a quality weight of about \todo{0.26} (TOPSIS) or \todo{0.32} (Fuzzy TOPSIS), and Linear SVM above it. The stated weighting places 0.632 on quality.}
 \label{fig:sensitivity}
 \end{figure*}
 
-\textbf{Weight balance.} When the quality criteria receive less than about \todo{0.505} of the total weight under TOPSIS, or \todo{0.395} under Fuzzy TOPSIS, the cheapest model, Logistic Regression, ranks first; above that Linear SVM ranks first up to a quality weight of 1. Unlike an earlier random-split version of this study, DistilBERT never takes over at high quality weight, because on the validation split it is neither the most accurate nor the least accusatory candidate. The stated weighting (0.632) lies inside Linear SVM's band, but only \todo{0.13} above the TOPSIS crossover, so the selection requires that quality receive somewhat more than half of the weight.
+\textbf{Weight balance.} When the quality criteria receive less than about \todo{0.255} of the total weight under TOPSIS, or \todo{0.315} under Fuzzy TOPSIS, the cheapest model, Logistic Regression, ranks first; above that Linear SVM ranks first up to a quality weight of 1. Unlike an earlier random-split version of this study, DistilBERT never takes over at high quality weight\todo{: on the validation split its accuracy lead is a single answer, while its false-accusation rate is the highest of the candidates. The stated weighting (0.632) lies well inside Linear SVM's band, 0.38 above the TOPSIS crossover, so the selection requires only that quality receive more than about a quarter of the weight.}
 
-\textbf{No candidate is dominated.} All four candidates lie on the Pareto front: none is at least as good as another on every criterion. Linear SVM leads on accuracy and false accusations, Logistic Regression on latency and size, DistilBERT on content share, and XGBoost beats Logistic Regression on false accusations and Linear SVM on latency. Which one wins is therefore decided by the weights rather than by the measurements alone.
+\textbf{No candidate is dominated.} All four candidates lie on the Pareto front: none is at least as good as another on every criterion. \todo{DistilBERT leads on accuracy and content share, Linear SVM on explanation time and (tied with XGBoost) on false accusations, Logistic Regression on latency and size,} and XGBoost beats Logistic Regression on false accusations and Linear SVM on latency. Which one wins is therefore decided by the weights rather than by the measurements alone.
 
-\textbf{Random weightings.} Over 10,000 weightings drawn uniformly at random, Linear SVM ranks first in \todo{58.8\%} under vector normalisation and \todo{90.1\%} under min-max normalisation, with Logistic Regression the only other frequent winner. DistilBERT almost never wins. The selection is therefore the most probable outcome across weightings, not merely the outcome of the stated one, but it is not unanimous.
+\textbf{Random weightings.} Over 10,000 weightings drawn uniformly at random, Linear SVM ranks first in \todo{82.2\%} under vector normalisation and \todo{98.1\%} under min-max normalisation, with Logistic Regression the only other frequent winner. DistilBERT almost never wins. The selection is therefore the most probable outcome across weightings, not merely the outcome of the stated one, but it is not unanimous.
 
-\textbf{The content-share criterion is decisive.} Removing content share changes the winner: crisp TOPSIS then selects \todo{XGBoost} and Fuzzy TOPSIS \todo{Logistic Regression}. Linear SVM's lead over Logistic Regression thus rests largely on its explanations containing a higher share of content words (\todo{37.7\%} against \todo{29.4\%}). Section~\ref{sec:composition} shows that this criterion measures readability rather than correctness, so the selection should be read as conditional on valuing readable explanations.
+\todo{\textbf{The content-share criterion decides the crisp ranking.} Removing content share changes the crisp TOPSIS winner to XGBoost, which matches Linear SVM on false accusations and is faster; Fuzzy TOPSIS keeps Linear SVM. Under crisp TOPSIS, Linear SVM's lead over XGBoost thus rests on its explanations containing a higher share of content words (37.6\% against 26.2\%). Section~\ref{sec:composition} shows that this criterion measures readability rather than correctness, so the crisp selection should be read as conditional on valuing readable explanations.}
 
-\textbf{Re-drawn splits.} On five further question-grouped splits, Linear SVM ranks first on \todo{three} under both methods and Logistic Regression on the rest (with XGBoost once under Fuzzy TOPSIS). The choice between the two linear models depends on the split, which matches the McNemar result that they are not separable on accuracy; the exclusion of DistilBERT and the preference for a linear model over XGBoost do not.
+\textbf{Re-drawn splits.} On five further question-grouped splits, \todo{Linear SVM ranks first on all five under Fuzzy TOPSIS and on three under TOPSIS, with Logistic Regression and XGBoost first once each. Under crisp TOPSIS the choice among the classical models depends on the split, which matches the McNemar result that they are not separable on accuracy; the exclusion of DistilBERT does not.}
 
 \subsection{Explainability Analysis}
 \label{sec:explain-results}
@@ -446,19 +442,19 @@ Table~\ref{tab:lime} reports the deletion test with its two baselines, together 
 \cmidrule(lr){2-5}\cmidrule(lr){7-8}
 \textbf{Model} & LIME words & min & random words & most frequent & & mean & min & \textbf{Sharpness} & \textbf{Mean conf.} \\
 \midrule
-Logistic Regression & \todo{+0.134} & \todo{+0.036} & \todo{+0.007} & \todo{+0.007} & & \todo{0.991} & \todo{0.963} & \todo{0.059} & \todo{0.723} \\
-Linear SVM & \todo{+0.233} & \todo{+0.000} & \todo{+0.007} & \todo{+0.024} & & \todo{0.977} & \todo{0.835} & \todo{0.073} & \todo{0.953} \\
-XGBoost & \todo{+0.362} & \todo{+0.001} & \todo{+0.022} & \todo{+0.096} & & \todo{0.910} & \todo{0.180} & \todo{0.089} & \todo{0.946} \\
-DistilBERT & \todo{+0.207} & \todo{$-$0.043} & \todo{+0.014} & \todo{+0.155} & & \todo{0.782} & \todo{$-$0.674} & \todo{0.059} & \todo{0.985} \\
+Logistic Regression & \todo{+0.133} & \todo{+0.047} & \todo{+0.010} & \todo{+0.007} & & \todo{0.990} & \todo{0.970} & \todo{0.059} & \todo{0.723} \\
+Linear SVM & \todo{+0.232} & \todo{+0.000} & \todo{+0.008} & \todo{+0.024} & & \todo{0.977} & \todo{0.795} & \todo{0.072} & \todo{0.955} \\
+XGBoost & \todo{+0.375} & \todo{+0.002} & \todo{+0.025} & \todo{+0.084} & & \todo{0.922} & \todo{0.283} & \todo{0.088} & \todo{0.939} \\
+DistilBERT & \todo{+0.212} & \todo{$-$0.007} & \todo{+0.017} & \todo{+0.169} & & \todo{0.795} & \todo{$-$0.877} & \todo{0.079} & \todo{0.987} \\
 \midrule
-LR--Content & \todo{+0.128} & \todo{+0.041} & \todo{+0.005} & \todo{$-$0.002} & & \todo{0.995} & \todo{0.966} & \todo{0.054} & \todo{0.671} \\
+LR--Content & \todo{+0.128} & \todo{+0.036} & \todo{+0.005} & \todo{$-$0.002} & & \todo{0.994} & \todo{0.964} & \todo{0.053} & \todo{0.671} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\textbf{Faithfulness.} On every model, deleting the words LIME highlights lowers the predicted-class probability far more than deleting the same number of random words: by a factor of \todo{16 to 33} for the classical models and \todo{15} for DistilBERT. All five pass the criterion of Section~\ref{sec:explain-method}. The most-frequent-word baseline is more demanding. For the linear models it barely moves the prediction, but for DistilBERT deleting a text's most common words already produces \todo{three quarters} of the LIME drop (\todo{0.155} against \todo{0.207}), so LIME adds comparatively little over a frequency heuristic on that model. The minima qualify the averages: on at least one text the highlighted words of Linear SVM, XGBoost and DistilBERT were nearly irrelevant, and for DistilBERT deleting them slightly increased confidence. Faithfulness holds on average, not on every instance.
+\textbf{Faithfulness.} On every model, deleting the words LIME highlights lowers the predicted-class probability far more than deleting the same number of random words: by a factor of \todo{13 to 30} for the classical models and \todo{13} for DistilBERT. All five pass the criterion of Section~\ref{sec:explain-method}. The most-frequent-word baseline is more demanding. For the linear models it barely moves the prediction, but for DistilBERT deleting a text's most common words already produces \todo{four fifths} of the LIME drop (\todo{0.169} against \todo{0.212}), so LIME adds comparatively little over a frequency heuristic on that model. The minima qualify the averages: on at least one text the highlighted words of Linear SVM, XGBoost and DistilBERT were nearly irrelevant, and for DistilBERT deleting them slightly increased confidence. Faithfulness holds on average, not on every instance.
 
-\textbf{Stability} separates the models more sharply than accuracy does, and broadly decreases as confidence increases. The two logistic regressions, at the lowest confidence, are almost perfectly reproducible (above \todo{0.99}); DistilBERT, at the highest, has a mean cross-seed correlation of \todo{0.78}, with individual seed pairs as low as \todo{$-$0.67}, so two runs on the same text occasionally rank the same words in opposite directions. A saturated decision leaves the local surrogate little gradient to fit.
+\textbf{Stability} separates the models more sharply than accuracy does, and broadly decreases as confidence increases. The two logistic regressions, at the lowest confidence, are almost perfectly reproducible (\todo{0.99 or above}); DistilBERT, at the highest, has a mean cross-seed correlation of \todo{0.79}, with individual seed pairs as low as \todo{$-$0.88}, so two runs on the same text occasionally rank the same words in opposite directions. A saturated decision leaves the local surrogate little gradient to fit.
 
 \begin{table}[t]
 \caption{Agreement of LIME with Exactly Computable Attributions over 100 Test Texts. Chance Top-5 Overlap Is \todo{0.087}.}
@@ -472,9 +468,9 @@ LR--Content & \todo{+0.128} & \todo{+0.041} & \todo{+0.005} & \todo{$-$0.002} & 
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 \textbf{Model} & Spearman & Top-5 & Spearman & Top-5 \\
 \midrule
-Logistic Regression & \todo{0.882} & \todo{0.766} & \todo{0.902} & \todo{0.758} \\
-Linear SVM & \todo{0.844} & \todo{0.688} & -- & -- \\
-LR--Content & \todo{0.956} & \todo{0.856} & \todo{0.942} & \todo{0.818} \\
+Logistic Regression & \todo{0.875} & \todo{0.756} & \todo{0.896} & \todo{0.766} \\
+Linear SVM & \todo{0.838} & \todo{0.674} & -- & -- \\
+LR--Content & \todo{0.954} & \todo{0.844} & \todo{0.940} & \todo{0.822} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -483,16 +479,16 @@ LR--Content & \todo{0.956} & \todo{0.856} & \todo{0.942} & \todo{0.818} \\
 
 \subsubsection{Composition of the Explanations}
 \label{sec:composition}
-The content-share column of Table~\ref{tab:criteria} shows that between \todo{54\%} and \todo{76\%} of every candidate's explanation weight falls on function words such as \textit{the}, \textit{and} and \textit{is}. The agreement results above show that this is not an artifact of LIME: for logistic regression the exact linear attribution, which involves no deletion at all, assigns the same words the same importance. The models genuinely rely on function words. This is consistent with stylometry, where the rates of function words are a classic marker of authorship~\cite{b15}, and with the vocabulary split of Table~\ref{tab:baselines}: content words alone give \todo{0.906} and function words alone \todo{0.902}, against \todo{0.936} on the full vocabulary. The signal is encoded redundantly, and roughly as much of it lies in how an answer is phrased as in what it is about.
+The content-share column of Table~\ref{tab:criteria} shows that between \todo{59\%} and \todo{74\%} of every candidate's explanation weight falls on function words such as \textit{the}, \textit{and} and \textit{is}. The agreement results above show that this is not an artifact of LIME: for logistic regression the exact linear attribution, which involves no deletion at all, assigns the same words the same importance. The models genuinely rely on function words. This is consistent with stylometry, where the rates of function words are a classic marker of authorship~\cite{b15}, and with the vocabulary split of Table~\ref{tab:baselines}: content words alone give \todo{0.906} and function words alone \todo{0.902}, against \todo{0.934} on the full vocabulary. The signal is encoded redundantly, and roughly as much of it lies in how an answer is phrased as in what it is about.
 
-Two consequences follow. First, content share does not measure whether an explanation is correct; a function-word explanation can be entirely faithful. It measures whether the explanation is easy for a human reader to act on, and the selection of Linear SVM, which Section~\ref{sec:sensitivity} shows depends on this criterion, is a statement of that preference. Second, because the signal is redundant, readable explanations can be bought. The LR--Content ablation excludes function words at the feature level, which raises content share from \todo{29.4\%} to \todo{100\%} at a cost of \todo{3.0} test accuracy points (\todo{0.936} to \todo{0.906}) and a higher false-accusation rate (\todo{9.0\%} against \todo{5.4\%}). The comparison is matched, differing from the baseline only in the exclusion, so these figures isolate the price of the restriction.
+Two consequences follow. First, content share does not measure whether an explanation is correct; a function-word explanation can be entirely faithful. It measures whether the explanation is easy for a human reader to act on, and the selection of Linear SVM, which \todo{under crisp TOPSIS} depends on this criterion (Section~\ref{sec:sensitivity}), is \todo{partly} a statement of that preference. Second, because the signal is redundant, readable explanations can be bought. The LR--Content ablation excludes function words at the feature level, which raises content share from \todo{30.0\%} to \todo{99.9\%} at a cost of \todo{2.9} test accuracy points (\todo{0.934} to \todo{0.906}) and a higher false-accusation rate (\todo{9.0\%} against \todo{5.7\%}). The comparison is matched, differing from the baseline only in the exclusion, so these figures isolate the price of the restriction.
 
 \section{Limitations}
 \label{sec:limitations}
-Several limitations qualify these results. The analysis used HC3 alone, which contains text from a single generator, ChatGPT, and does not necessarily reflect other large language models; Schaaff et al.~\cite{b2} report that detector accuracy degrades under exactly this shift. The surface baseline shows that HC3 is separable by formatting artifacts about as well as by vocabulary, so accuracies on it should not be read as evidence that the detectors would work on text without those artifacts. Only a balanced 3,000-answer subset was used, which limits statistical resolution: the accuracy confidence intervals span three to five points and only two of six accuracy differences are significant after correction. DistilBERT observes only the first 256 word-piece tokens while the TF-IDF models observe the entire text, so the comparison is not matched on input budget, and DistilBERT was fine-tuned once per split with a single seed. The repeated-split analysis re-measured accuracy and false accusations but reused the main run's cost and content-share measurements. The weights are a single decision-maker's judgement; the robustness checks bound their influence but do not remove it, and the selection depends on the content-share criterion. The register-level phrases examined in an earlier version of this study did not occur in the texts explained here, so no conclusion about them is drawn. Finally, all measurements come from a single platform. Timing ratios, and with them the closeness coefficients, change on other hardware, and a re-run on a different platform moved individual classical-model accuracies by one to four test texts.
+Several limitations qualify these results. The analysis used HC3 alone, which contains text from a single generator, ChatGPT, and does not necessarily reflect other large language models; Schaaff et al.~\cite{b2} report that detector accuracy degrades under exactly this shift. The surface baseline shows that HC3 is separable by formatting artifacts about as well as by vocabulary, so accuracies on it should not be read as evidence that the detectors would work on text without those artifacts. Only a balanced 3,000-answer subset was used, which limits statistical resolution: the accuracy confidence intervals span three to five points and \todo{none of the six pairwise accuracy differences is significant after correction.} DistilBERT observes only the first 256 word-piece tokens while the TF-IDF models observe the entire text, so the comparison is not matched on input budget, and DistilBERT was fine-tuned once per split with a single seed. The repeated-split analysis re-measured accuracy and false accusations but reused the main run's cost and content-share measurements. The weights are a single decision-maker's judgement; the robustness checks bound their influence but do not remove it, and the \todo{crisp TOPSIS} selection depends on the content-share criterion. The register-level phrases examined in an earlier version of this study did not occur in the texts explained here, so no conclusion about them is drawn. Finally, all measurements come from a single platform. Timing ratios, and with them the closeness coefficients, change on other hardware, and a re-run on a different platform moved individual classical-model accuracies by \todo{one to five test texts and changed which pairwise differences pass the Holm correction.}
 
 \section{Conclusion and Future Work}
-This study asked whether the detector chosen on accuracy remains the right choice once false accusations, cost and explanation quality are measured. On HC3 with a question-grouped split it does not. DistilBERT was the most accurate model (\todo{96.3\%} test accuracy, \todo{96.6\%} on average over five further splits) but not significantly more accurate than Linear SVM after Holm correction, and it made the most false accusations of human authors. TOPSIS and Fuzzy TOPSIS, measured on a separate validation split, both selected Linear SVM, and that choice was the most frequent winner across random weightings (\todo{59\%} to \todo{90\%}, depending on normalisation) and re-drawn splits (\todo{three} of five). Its margin over Logistic Regression, however, depends on how much weight quality receives and on valuing explanations made of content words; the robust conclusions are that the transformer is not worth its cost here and that a linear model is.
+This study asked whether the detector chosen on accuracy remains the right choice once false accusations, cost and explanation quality are measured. On HC3 with a question-grouped split it does not. DistilBERT was the most accurate model (\todo{96.3\%} test accuracy, \todo{97.1\%} on average over five further splits) but not significantly more accurate than Linear SVM after Holm correction, and it made the most false accusations of human authors. TOPSIS and Fuzzy TOPSIS, measured on a separate validation split, both selected Linear SVM, and that choice was the most frequent winner across random weightings (\todo{82\%} to \todo{98\%}, depending on normalisation) and re-drawn splits \todo{(three of five under TOPSIS, all five under Fuzzy TOPSIS). It loses first place only if quality receives less than about a quarter of the weight or, under crisp TOPSIS, if explanations made of content words are not valued;} the robust conclusions are that the transformer is not worth its cost here and that a linear model is.
 
 Three findings came from checking the evidence rather than assuming it. A random split had inflated the transformer's lead, through duplicated and same-question answers. The corpus is separable by formatting alone: seven surface features reach \todo{93.9\%} accuracy, through the spacing and line-ending conventions of its two sources. And LIME's explanations agree with exactly computable attributions, so their heavy weight on function words reflects what the models use, consistent with stylometry, rather than a flaw in the explainer.
 

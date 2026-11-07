@@ -1,0 +1,106 @@
+/Users/sejuty/home/human_ai/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+
+==================================================================
+LogisticRegression
+==================================================================
+  deletion test...
+    mean probability drop   +0.1326  (min +0.0473 over 100 texts)
+    random words removed    +0.0105
+    most frequent removed   +0.0069
+    median peak |weight|    0.0591
+    mean confidence         0.7232
+  stability across seeds...
+    weight correlation      0.990  (min 0.970)
+    word overlap            0.905
+  register check...
+    AI-ward rate            n/a  (0/0)
+
+==================================================================
+LinearSVM
+==================================================================
+  deletion test...
+    mean probability drop   +0.2322  (min +0.0003 over 100 texts)
+    random words removed    +0.0077
+    most frequent removed   +0.0237
+    median peak |weight|    0.0722
+    mean confidence         0.9552
+  stability across seeds...
+    weight correlation      0.977  (min 0.795)
+    word overlap            0.718
+  register check...
+    AI-ward rate            n/a  (0/0)
+
+==================================================================
+XGBoost
+==================================================================
+  deletion test...
+    mean probability drop   +0.3750  (min +0.0019 over 100 texts)
+    random words removed    +0.0253
+    most frequent removed   +0.0843
+    median peak |weight|    0.0881
+    mean confidence         0.9394
+  stability across seeds...
+    weight correlation      0.922  (min 0.283)
+    word overlap            0.777
+  register check...
+    AI-ward rate            n/a  (0/0)
+
+==================================================================
+LogisticRegression-Content
+==================================================================
+  deletion test...
+    mean probability drop   +0.1281  (min +0.0355 over 100 texts)
+    random words removed    +0.0052
+    most frequent removed   -0.0016
+    median peak |weight|    0.0532
+    mean confidence         0.6705
+  stability across seeds...
+    weight correlation      0.994  (min 0.964)
+    word overlap            0.932
+  register check...
+    AI-ward rate            n/a  (0/0)
+
+==================================================================
+DistilBERT
+==================================================================
+  deletion test...
+    mean probability drop   +0.2122  (min -0.0073 over 99 texts)
+    random words removed    +0.0170
+    most frequent removed   +0.1689
+    median peak |weight|    0.0786
+    mean confidence         0.9866
+  stability across seeds...
+    weight correlation      0.795  (min -0.877)
+    word overlap            0.560
+  register check...
+    AI-ward rate            n/a  (0/0)
+
+
+==================================================================
+SUMMARY
+==================================================================
+
+model                       faithfulness  random   frequent  sharpness  stability  confidence
+--------------------------  ------------  -------  --------  ---------  ---------  ----------
+LogisticRegression          +0.1326       +0.0105  +0.0069   0.0591     0.990      0.723     
+LinearSVM                   +0.2322       +0.0077  +0.0237   0.0722     0.977      0.955     
+XGBoost                     +0.3750       +0.0253  +0.0843   0.0881     0.922      0.939     
+LogisticRegression-Content  +0.1281       +0.0052  -0.0016   0.0532     0.994      0.671     
+DistilBERT                  +0.2122       +0.0170  +0.1689   0.0786     0.795      0.987     
+
+Written to /Users/sejuty/home/human_ai/results/lime_validation.json
+
+==================================================================
+CHECKS
+==================================================================
+  LogisticRegression   deletion test passed  (+0.1326, random +0.0105)
+  LinearSVM            deletion test passed  (+0.2322, random +0.0077)
+  XGBoost              deletion test passed  (+0.3750, random +0.0253)
+  LogisticRegression-Content deletion test passed  (+0.1281, random +0.0052)
+  DistilBERT           deletion test passed  (+0.2122, random +0.0170)
+
+LIME is behaving as required on every model.
+real 2018.34
+user 174.18
+sys 27.29

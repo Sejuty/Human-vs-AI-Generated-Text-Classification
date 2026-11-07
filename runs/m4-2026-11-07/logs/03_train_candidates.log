@@ -1,0 +1,54 @@
+
+============================================================
+Linear SVM (calibrated)
+============================================================
+Accuracy:    0.9607
+F1:          0.9598
+Sensitivity: 0.9742
+Specificity: 0.9480
+
+Confusion matrix (rows=true, cols=predicted; [human, ai]):
+       human   ai
+human    237   13
+ai         6  227
+
+Saved to /Users/sejuty/home/human_ai/models/svm.joblib
+
+============================================================
+XGBoost
+============================================================
+Accuracy:    0.9234
+F1:          0.9187
+Sensitivity: 0.8970
+Specificity: 0.9480
+
+Confusion matrix (rows=true, cols=predicted; [human, ai]):
+       human   ai
+human    237   13
+ai        24  209
+
+Saved to /Users/sejuty/home/human_ai/models/xgboost.joblib
+
+============================================================
+LogisticRegression-Content
+============================================================
+/Users/sejuty/home/human_ai/.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:209: RuntimeWarning: divide by zero encountered in matmul
+  norm2_w = weights @ weights if weights.ndim == 1 else squared_norm(weights)
+/Users/sejuty/home/human_ai/.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:209: RuntimeWarning: overflow encountered in matmul
+  norm2_w = weights @ weights if weights.ndim == 1 else squared_norm(weights)
+/Users/sejuty/home/human_ai/.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:209: RuntimeWarning: invalid value encountered in matmul
+  norm2_w = weights @ weights if weights.ndim == 1 else squared_norm(weights)
+Accuracy:    0.8923
+F1:          0.8934
+Sensitivity: 0.9356
+Specificity: 0.8520
+
+Confusion matrix (rows=true, cols=predicted; [human, ai]):
+       human   ai
+human    213   37
+ai        15  218
+
+Saved to /Users/sejuty/home/human_ai/models/content.joblib
+real 4.79
+user 13.02
+sys 5.16

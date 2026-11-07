@@ -31,16 +31,16 @@
     "DistilBERT"
   ],
   "topsis_closeness": {
-    "LogisticRegression": 0.8125729028889066,
-    "LinearSVM": 0.8593406482485567,
-    "XGBoost": 0.7657773314748456,
-    "DistilBERT": 0.2270507507799417
+    "LogisticRegression": 0.8640882730311323,
+    "LinearSVM": 0.9433630529935215,
+    "XGBoost": 0.8290986928653167,
+    "DistilBERT": 0.169619592785515
   },
   "fuzzy_closeness": {
-    "LogisticRegression": 0.6097036489396132,
-    "LinearSVM": 0.8531757345115398,
-    "XGBoost": 0.5775234887709679,
-    "DistilBERT": 0.39029635106038674
+    "LogisticRegression": 0.6456982855498024,
+    "LinearSVM": 0.9039217720740236,
+    "XGBoost": 0.6159730578673931,
+    "DistilBERT": 0.3543017144501976
   },
   "fuzzy_ties": [],
   "rankings_agree": true,
@@ -53,13 +53,13 @@
   "ranking_without_content_share": {
     "topsis": [
       "XGBoost",
-      "LogisticRegression",
       "LinearSVM",
+      "LogisticRegression",
       "DistilBERT"
     ],
     "fuzzy": [
-      "LogisticRegression",
       "LinearSVM",
+      "LogisticRegression",
       "XGBoost",
       "DistilBERT"
     ]
@@ -80,28 +80,28 @@
   },
   "first_place_share_random_weights": {
     "vector": {
-      "LogisticRegression": 0.3555,
-      "LinearSVM": 0.5876,
-      "XGBoost": 0.0503,
-      "DistilBERT": 0.0066
+      "LogisticRegression": 0.1333,
+      "LinearSVM": 0.8216,
+      "XGBoost": 0.0444,
+      "DistilBERT": 0.0007
     },
     "minmax": {
-      "LogisticRegression": 0.0536,
-      "LinearSVM": 0.9014,
-      "XGBoost": 0.0069,
-      "DistilBERT": 0.0381
+      "LogisticRegression": 0.0018,
+      "LinearSVM": 0.9814,
+      "XGBoost": 0.0017,
+      "DistilBERT": 0.0151
     }
   },
   "sensitivity_winner_changes": [
     {
       "method": "TOPSIS",
-      "quality_weight": 0.505,
+      "quality_weight": 0.255,
       "from": "LogisticRegression",
       "to": "LinearSVM"
     },
     {
       "method": "Fuzzy TOPSIS",
-      "quality_weight": 0.395,
+      "quality_weight": 0.315,
       "from": "LogisticRegression",
       "to": "LinearSVM"
     }

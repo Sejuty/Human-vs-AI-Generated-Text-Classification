@@ -1,0 +1,6 @@
+Loaded 3000 rows from /Users/sejuty/home/human_ai/data/dataset.csv
+Stripped URL_n from 195 rows
+2815 distinct questions
+train: 1924 rows, 49.5% AI -> /Users/sejuty/home/human_ai/data/train.csv
+val  : 483 rows, 48.2% AI -> /Users/sejuty/home/human_ai/data/val.csv
+test : 593 rows, 53.0% AI -> /Users/sejuty/home/human_ai/data/test.csv
