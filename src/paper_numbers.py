@@ -1,10 +1,6 @@
-"""Prints every number the paper (conference_101719.tex) shows in red, in the
-order it appears, read from the JSON outputs of the pipeline. Run it after the
-full pipeline (RERUN_PLAN.md) and copy the values over the red \\todo{} ones.
-
-Also recomputes the three figures no other script saves: the closeness with
-the ablation ranked, the URL_n effect on the grouped split, and the
-vocabulary split (retrains a few logistic regressions; about a minute)."""
+"""Prints every number the paper (conference_101719.tex) reports, grouped by
+the table or paragraph it belongs to, read from the JSON outputs of the
+pipeline. Run it after the full pipeline (RERUN_PLAN.md §4)."""
 
 import json
 import warnings
@@ -14,120 +10,185 @@ warnings.filterwarnings("ignore")
 import numpy as np
 import pandas as pd
 
-import weights as weighting
-from data_prep import clean, grouped_split, strip_placeholders
 from metrics import evaluate
-from paths import (DATASET_CSV, DECISION_MATRIX, LIME_GROUND_TRUTH,
-                   LIME_VALIDATION, REPEATED_SPLITS, ROOT, SIGNIFICANCE,
-                   SURFACE_BASELINE)
-from topsis import topsis
-from train import build_pipeline
+from paths import (DECISION_MATRIX, GENERALISATION, LIME_GROUND_TRUTH,
+                   LIME_VALIDATION, REPEATED_SPLITS, RESULTS_DIR, ROOT,
+                   SEED_SPREAD, SIGNIFICANCE, SURFACE_BASELINE, TEST_CSV,
+                   ensure_dirs)
 
 CANDIDATES = ["LogisticRegression", "LinearSVM", "XGBoost", "DistilBERT"]
-ALL = CANDIDATES[:3] + ["LogisticRegression-Content", "DistilBERT"]
 ABL = "LogisticRegression-Content"
 
 
 def load(path):
-    return json.loads(path.read_text())
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        print(f"  [missing {path.name}]")
+        return None
 
 
 def head(title):
     print(f"\n=== {title}")
 
 
+def fmt_ci(t, digits=3):
+    return f"{t[1]:.{digits}f} [{t[0]:.{digits}f}, {t[2]:.{digits}f}]"
+
+
 def main():
+    ensure_dirs()
     dm, sel = load(DECISION_MATRIX), load(ROOT / "models" / "selected.json")
-    sig, rep = load(SIGNIFICANCE), load(REPEATED_SPLITS)
-    lime, gt, surf = load(LIME_VALIDATION), load(LIME_GROUND_TRUTH), load(SURFACE_BASELINE)
     m = dm["models"]
-    test = {n: m[n]["test"] for n in ALL}
-    crisp = {n: m[n]["crisp"] for n in ALL}
+    names = [n for n in CANDIDATES + [ABL] if n in m]
+    ranked = [n for n in CANDIDATES if n in m]
+    test_df = pd.read_csv(TEST_CSV, keep_default_na=False)
+    dataset = pd.read_csv(ROOT / "data" / "dataset.csv", keep_default_na=False)
 
-    head("Table: test performance (acc, CI, FAR, CI, sensitivity)")
-    for n in ALL:
-        t, i = test[n]["metrics"], test[n]["intervals"]
-        print(f"{n:28s} {t['accuracy']:.4f} [{i['accuracy'][0]:.3f}, {i['accuracy'][2]:.3f}]  "
-              f"{t['false_accusation_rate']:.3f} [{i['false_accusation_rate'][0]:.3f}, "
-              f"{i['false_accusation_rate'][2]:.3f}]  {t['sensitivity']:.4f}")
-    db = test["DistilBERT"]["confusion"]   # rows true [human, ai], cols predicted
-    print(f"DistilBERT misses {db[1][0]} AI texts; false accusations {db[0][1]} of {sum(db[0])}")
-    print("classical false accusations:", {n: test[n]["confusion"][0][1] for n in CANDIDATES[:3]})
+    head("Dataset")
+    print(f"{len(dataset)} rows, {dataset['source_id'].nunique()} source documents")
+    print("pairs per domain:", dataset[dataset.label == 0]["domain"].value_counts().sort_index().to_dict())
+    print("AI texts per generator:", dataset[dataset.label == 1]["generator"].value_counts().to_dict())
+    for split in ("train", "val", "test"):
+        print(f"{split}: {len(pd.read_csv(ROOT / 'data' / f'{split}.csv'))} rows")
 
-    head("Table: baselines (test)")
-    for k in ("length only", "formatting only", "all surface features"):
-        print(f"surface {k:22s} acc {surf[k]['accuracy']:.3f}  FAR {surf[k]['false_accusation_rate']:.3f}")
-    cm = surf["class_means"]
-    print(f"space before punct human {cm['human']['space_before_punct']:.1f} vs AI {cm['AI']['space_before_punct']:.3f}; "
-          f"newlines AI {cm['AI']['newlines']:.1f} vs human {cm['human']['newlines']:.2f}")
-    import vocab_split
-    print("vocabulary split (full / content / function):")
-    vocab_split.main()
+    head("Table: test performance (accuracy, sensitivity, FAR with 95% CI; balanced accuracy)")
+    for n in names:
+        t = m[n]["test"]
+        print(f"{n:28s} acc {fmt_ci(t['intervals']['accuracy'], 4)}  "
+              f"sens {fmt_ci(t['intervals']['sensitivity'])}  "
+              f"FAR {fmt_ci(t['intervals']['false_accusation_rate'])}  "
+              f"bal {t['metrics']['balanced_accuracy']:.4f}")
+    for n in ranked:
+        cm = m[n]["test"]["confusion"]  # rows true [human, ai]
+        print(f"  {n}: misses {cm[1][0]} of {sum(cm[1])} AI; false accusations {cm[0][1]} of {sum(cm[0])}")
 
-    head("URL_n effect on the grouped split (LR test accuracy)")
-    raw = clean(pd.read_csv(DATASET_CSV))
-    for tag, df in (("raw", raw), ("stripped", raw.assign(text=raw["text"].map(strip_placeholders)))):
-        train, _, te = grouped_split(df)
-        p = build_pipeline().fit(train["text"], train["label"])
-        print(f"{tag:9s} {evaluate(te['label'], p.predict(te['text']))['accuracy']:.4f}")
+    head("Per-domain and per-generator test accuracy / FAR")
+    for col in ("domain", "generator"):
+        groups = test_df["domain"] if col == "domain" else \
+            test_df["question_id"].map(test_df[test_df.label == 1].set_index("question_id")["generator"])
+        rows = []
+        for g in sorted(groups.unique()):
+            mask = (groups == g).values
+            cells = []
+            for n in ranked:
+                pred = np.array(m[n]["test_predictions"])[mask]
+                e = evaluate(test_df["label"].values[mask], pred)
+                cells.append(f"{e['accuracy']:.3f}/{e['false_accusation_rate']:.3f}")
+            rows.append(f"  {g:14s} n={mask.sum():3d}  " + "  ".join(cells))
+        print(f"by {col} ({' | '.join(ranked)}):")
+        print("\n".join(rows))
 
-    head("Table: McNemar, Holm")
-    for r in sig:
+    head("Baselines (test)")
+    surf = load(SURFACE_BASELINE)
+    if surf:
+        for stage in ("raw", "normalised"):
+            for k, v in surf[stage].items():
+                print(f"surface {stage:10s} {k:22s} acc {v['accuracy']:.3f}  FAR {v['false_accusation_rate']:.3f}")
+        cm = surf["class_means_raw"]
+        print("raw per-class means (human vs AI): " + ", ".join(
+            f"{k} {cm['human'][k]:.2f}/{cm['AI'][k]:.2f}" for k in cm["human"]))
+    vocab = load(RESULTS_DIR / "vocab_split.json")
+    if vocab:
+        for k, v in vocab.items():
+            print(f"vocabulary {k:20s} acc {v['accuracy']:.3f}  FAR {v['false_accusation_rate']:.3f}")
+
+    head("Table: McNemar on the test split, Holm-adjusted")
+    for r in load(SIGNIFICANCE):
         print(f"{r['a']} vs {r['b']}: b={r['b_count']} c={r['c_count']} p={r['p']:.2g} "
-              f"{'sig.' if r['significant_holm'] else '--'}")
+              f"Holm p={r['p_holm']:.2g} {'sig.' if r['significant_holm'] else '--'}")
 
-    head("Table: repeated splits")
-    for n, s in rep["summary"].items():
-        print(f"{n:20s} {s['test_accuracy_mean']:.3f} ± {s['test_accuracy_sd']:.3f}  "
-              f"{s['test_far_mean']:.3f} ± {s['test_far_sd']:.3f}  TOPSIS {s['topsis_first']}/5  fuzzy {s['fuzzy_first']}/5")
-    s = rep["summary"]
-    print(f"DistilBERT - LinearSVM mean gap: {100 * (s['DistilBERT']['test_accuracy_mean'] - s['LinearSVM']['test_accuracy_mean']):.1f} points")
+    head("Table: repeated splits (test, mean ± sd) and corrected resampled t-tests")
+    rep = load(REPEATED_SPLITS)
+    if rep:
+        k = len(rep["runs"])
+        for n, s in rep["summary"].items():
+            print(f"{n:20s} acc {s['test_accuracy_mean']:.3f} ± {s['test_accuracy_sd']:.3f}  "
+                  f"sens {s['test_sensitivity_mean']:.3f} ± {s['test_sensitivity_sd']:.3f}  "
+                  f"FAR {s['test_false_accusation_rate_mean']:.3f} ± {s['test_false_accusation_rate_sd']:.3f}  "
+                  f"TOPSIS {s['topsis_first']}/{k}  fuzzy {s['fuzzy_first']}/{k}  "
+                  f"quality-only {s['quality_only_first']}/{k}")
+        for metric, rows in rep["tests"].items():
+            print(f"  {metric}:")
+            for r in rows:
+                print(f"    {r['a']} vs {r['b']}: diff {r['mean_diff']:+.4f} t {r['t']:.2f} "
+                      f"p {r['p']:.3g} Holm {r['p_holm']:.3g} {'sig.' if r['significant_holm'] else '--'}")
+
+    head("DistilBERT seed spread (main split)")
+    seeds = load(SEED_SPREAD)
+    if seeds:
+        for seed, s in seeds.items():
+            print(f"seed {seed}: val acc {s['val']['accuracy']:.4f}  test acc {s['test']['accuracy']:.4f}  "
+                  f"test FAR {s['test']['false_accusation_rate']:.4f}")
+        accs = [s["test"]["accuracy"] for s in seeds.values()]
+        print(f"test accuracy range {min(accs):.4f}-{max(accs):.4f}")
 
     head("Table: criteria (validation)")
-    for n in ALL:
-        c = crisp[n]
-        print(f"{n:28s} {c['accuracy']:.4f} {c['false_accusation_rate']:.3f} {c['latency_ms']:.2f} "
-              f"{c['size_mb']:.2f} {c['lime_seconds']:.2f} {c['content_share']:.1f}")
-    cheapest = {k: min(crisp[n][k] for n in CANDIDATES) for k in ("latency_ms", "size_mb", "lime_seconds")}
-    print("DistilBERT vs cheapest candidate: " + ", ".join(
-        f"{k} {crisp['DistilBERT'][k] / v:.0f}x" for k, v in cheapest.items()))
-    acc = [crisp[n]["accuracy"] for n in CANDIDATES]
-    print(f"validation accuracy spread {100 * (max(acc) - min(acc)):.1f} points")
-    vc = m["LinearSVM"]["confusion"]
-    n_val, correct = sum(map(sum, vc)), vc[0][0] + vc[1][1]
-    print(f"LinearSVM validation: {correct}/{n_val} correct, {correct - (int(0.95 * n_val) + 1)} to spare above the 95% band edge; "
-          f"{vc[0][1]}/{sum(vc[0])} false accusations")
+    for n in names:
+        c, iv = m[n]["crisp"], m[n]["intervals"]
+        print(f"{n:28s} sens {c['sensitivity']:.4f} FAR {c['false_accusation_rate']:.3f} "
+              f"lat {c['latency_ms']:.2f} (IQR {iv['latency_iqr'][0]:.2f}-{iv['latency_iqr'][2]:.2f}) "
+              f"size {c['size_mb']:.2f} LIME {c['lime_seconds']:.2f} "
+              f"(IQR {iv['lime_seconds'][0]:.2f}-{iv['lime_seconds'][2]:.2f}) "
+              f"faith {c['faithfulness']:+.3f} stab {c['stability']:.3f} | "
+              f"acc {c['accuracy']:.4f} content {c['content_share']:.1f}")
+    cheapest = {k: min(m[n]["crisp"][k] for n in ranked) for k in ("latency_ms", "size_mb", "lime_seconds")}
+    if "DistilBERT" in m:
+        print("DistilBERT vs cheapest candidate: " + ", ".join(
+            f"{k} {m['DistilBERT']['crisp'][k] / v:.0f}x" for k, v in cheapest.items()))
+    shares = [m[n]["crisp"]["content_share"] for n in ranked]
+    print(f"function-word share of explanations: {100 - max(shares):.0f}% to {100 - min(shares):.0f}%")
 
-    head("Table: TOPSIS / fuzzy closeness")
+    head("Table: TOPSIS / fuzzy (computed ideals) / fuzzy (Chen ideals) closeness")
     for n in sel["topsis_ranking"]:
-        print(f"{n:20s} {sel['topsis_closeness'][n]:.4f}  {sel['fuzzy_closeness'][n]:.4f}")
-    crit = dm["criteria"]
-    x = np.array([[crisp[n][c] for c in crit] for n in ALL])
-    cc = topsis(x, weighting.crisp_weights(crit), dm["directions"])["closeness"]
-    print("with the ablation ranked: " + ", ".join(f"{n} {v:.3f}" for n, v in zip(ALL, cc)))
+        print(f"{n:20s} {sel['topsis_closeness'][n]:.4f}  {sel['fuzzy_closeness'][n]:.4f}  "
+              f"{sel['fuzzy_chen_closeness'][n]:.4f}")
+    print("orders:", sel["topsis_ranking"], sel["fuzzy_ranking"], sel["fuzzy_chen_ranking"])
 
     head("Table: robustness")
-    for w in sel["sensitivity_winner_changes"]:
-        print(f"{w['method']}: {w['from']} -> {w['to']} at quality weight {w['quality_weight']}")
-    print("without content share:", sel["ranking_without_content_share"])
-    print("by normalisation:", sel["ranking_by_normalisation"])
+    for k, v in sel["weight_invariance"].items():
+        print(f"{k:12s} TOPSIS {v['topsis'][0]}  fuzzy {v['fuzzy'][0]}")
+    for c, v in sel["leave_one_criterion_out"].items():
+        print(f"without {c:22s} TOPSIS {v['topsis'][0]}  fuzzy {v['fuzzy'][0]}")
+    print("content share instead of faithfulness+stability:", sel["content_share_variant"])
+    print("no explanation criteria:", sel["without_explanation_criteria"])
+    print("closeness with ablation ranked:", {k: round(v, 3) for k, v in sel["closeness_with_ablation"].items()})
     print("Pareto front:", sel["pareto_front"])
-    for norm, shares in sel["first_place_share_random_weights"].items():
-        print(f"random weights, {norm}: " + ", ".join(f"{n} {100 * v:.1f}%" for n, v in shares.items()))
+    print("by normalisation:", sel["ranking_by_normalisation"])
+    for norm, sh in sel["first_place_share_random_weights"].items():
+        print(f"random weights, {norm}: " + ", ".join(f"{n} {100 * v:.1f}%" for n, v in sh.items()))
+    for w in sel["sensitivity_winner_changes"]:
+        print(f"{w['method']}: {w['from']} -> {w['to']} at quality weight {w['quality_weight']:.3f}")
+    print(f"stated quality weight {sel['stated_quality_weight']:.3f}")
 
-    head("Table: LIME validation")
-    for n in ALL:
-        f, st = lime[n]["faithfulness"], lime[n]["stability"]
-        print(f"{n:28s} {f['mean_drop']:+.3f} min {f['min_drop']:+.3f} random {f['random_words_mean_drop']:+.3f} "
-              f"frequent {f['frequent_words_mean_drop']:+.3f} | stab {st['mean_weight_correlation']:.3f} "
-              f"min {st['min_weight_correlation']:.3f} | sharp {f['median_sharpness']:.3f} conf {f['mean_confidence']:.3f} "
-              f"| LIME/random {f['mean_drop'] / f['random_words_mean_drop']:.0f}x")
+    head("Table: LIME validation (test)")
+    lime = load(LIME_VALIDATION)
+    if lime:
+        for n, v in lime.items():
+            f, st = v["faithfulness"], v["stability"]
+            print(f"{n:28s} LIME {f['mean_drop']:+.3f} min {f['min_drop']:+.3f} "
+                  f"random(types) {f['random_words_mean_drop']:+.3f} random(tokens) {f['random_tokens_mean_drop']:+.3f} "
+                  f"frequent {f['frequent_words_mean_drop']:+.3f} | excess {f['excess_drop'][1]:+.3f} "
+                  f"margin share {f['excess_margin_share'][1]:+.3f} | "
+                  f"corr {st['mean_weight_correlation']:.3f} min {st['min_weight_correlation']:.3f} "
+                  f"Jaccard {st['top_k_jaccard'][1]:.3f} | sharp {f['median_sharpness']:.3f} "
+                  f"conf {f['mean_confidence']:.3f} | LIME/random(tokens) "
+                  f"{f['mean_drop'] / max(f['random_tokens_mean_drop'], 1e-9):.1f}x")
 
-    head("Table: LIME vs exact attributions")
-    for n, r in gt.items():
-        print(n, {k: round(v, 3) for k, v in r.items() if k != "n_texts"})
-    shares = [crisp[n]["content_share"] for n in CANDIDATES]
-    print(f"function-word share of explanations: {100 - max(shares):.0f}% to {100 - min(shares):.0f}%")
+    head("Table: LIME vs exact attributions (test)")
+    gt = load(LIME_GROUND_TRUTH)
+    if gt:
+        for n, r in gt.items():
+            print(n, {k: round(v, 3) for k, v in r.items() if k != "n_texts"})
+
+    head("Table: generalisation (held-out generator / domain)")
+    gen = load(GENERALISATION)
+    if gen:
+        for f in gen["folds"]:
+            cells = "  ".join(f"{n} {s['accuracy']:.3f}/{s['false_accusation_rate']:.3f}"
+                              for n, s in f["scores"].items())
+            extra = f"  TOPSIS {f['topsis_ranking']}" if "topsis_ranking" in f else ""
+            print(f"{f['kind']:9s} {f['held_out']:12s} n={f['n_test']}  {cells}{extra}")
 
 
 if __name__ == "__main__":

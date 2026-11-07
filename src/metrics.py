@@ -51,13 +51,12 @@ def mcnemar_holm(y_true, predictions):
         p = binomtest(n_ab, n_ab + n_ba).pvalue if n_ab + n_ba else 1.0
         rows.append({"a": a, "b": b, "b_count": n_ab, "c_count": n_ba, "p": float(p)})
 
-    # Holm: compare the k-th smallest p against alpha / (m - k); stop at the
-    # first failure, after which nothing is significant.
-    m, still_rejecting = len(rows), True
-    for k, row in enumerate(sorted(rows, key=lambda r: r["p"])):
-        row["holm_threshold"] = 0.05 / (m - k)
-        still_rejecting = still_rejecting and row["p"] < row["holm_threshold"]
-        row["significant_holm"] = still_rejecting
+    # Holm's step-down correction, reported as adjusted p-values.
+    from stats import holm
+    adjusted, reject = holm([r["p"] for r in rows])
+    for row, adj, rej in zip(rows, adjusted, reject):
+        row["p_holm"] = float(adj)
+        row["significant_holm"] = bool(rej)
     return rows
 
 
@@ -84,6 +83,19 @@ def bootstrap_ci(y_true, y_pred, metric="accuracy", n_resamples=1000, seed=42, a
     hi = float(np.percentile(scores, 100 * (1 - alpha / 2)))
 
     # Clamp so the point estimate always sits inside the reported interval.
+    return (min(lo, point), point, max(hi, point))
+
+
+def bootstrap_mean_ci(values, n_resamples=1000, seed=42, alpha=0.05):
+    """Bootstrap a (lo, mean, hi) triple for the mean of per-item values,
+    e.g. per-text explanation scores."""
+    values = np.asarray([v for v in values if v is not None and not np.isnan(v)],
+                        dtype=float)
+    rng = np.random.default_rng(seed)
+    means = rng.choice(values, size=(n_resamples, len(values))).mean(axis=1)
+    point = float(values.mean())
+    lo = float(np.percentile(means, 100 * alpha / 2))
+    hi = float(np.percentile(means, 100 * (1 - alpha / 2)))
     return (min(lo, point), point, max(hi, point))
 
 

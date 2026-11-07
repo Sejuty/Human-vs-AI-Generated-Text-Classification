@@ -44,46 +44,23 @@ SHORT_EXAMPLES = [
     ("ambiguous", "I appreciate your question and would be happy to help clarify this for you."),
 ]
 
-# Three excerpts drawn from the held-out HC3 test set.
-HC3_EXAMPLES = [
-    ("hc3 human",
-     "The problem is not in holding the World Cup , but in how it was "
-     "done . If the government made the mobility improvements they "
-     "promise ( better airports , more subways , better highways , etc "
-     "... ) , and did n't wasted so much money creating stadiums on the "
-     "middle of no where , had much less cities holding games , keep the "
-     "promise of not using public money to build stadiums , maybe the "
-     "World Cup would be a good thing and the economy in general would "
-     "end on the black . However , they promise too much , delivered the "
-     "bare minimum , wasted money and time , used public money to do "
-     "almost everything , it was not worth to have the World Cup there ."),
-    ("hc3 ai",
-     "Equity refers to the ownership interest in a company. It "
-     "represents the residual value that would be left over for "
-     "shareholders if all of a company's debts were paid off. In other "
-     "words, equity is the value of the company that is owned by the "
-     "shareholders. This can be represented in the form of stock or "
-     "shares in the company. Equity can also refer to the difference "
-     "between the value of an asset, such as a home, and any debts or "
-     "liabilities associated with that asset. For example, if you own a "
-     "home worth $500,000 and you have a mortgage balance of $400,000, "
-     "your equity in the home would be $100,000."),
-    # True label is AI. The bag-of-words models and the transformer split
-    # on this one, so it is worth having in the live set.
-    ("hc3 contested",
-     "Archie Manning is the father of three children: Cooper Manning, "
-     "Peyton Manning, and Eli Manning. Cooper Manning is a former "
-     "professional football player who was forced to retire due to a "
-     "spinal condition. Peyton Manning is a former professional football "
-     "player who is widely considered one of the greatest quarterbacks "
-     "of all time. He won two Super Bowls, one with the Indianapolis "
-     "Colts and one with the Denver Broncos. Eli Manning is also a "
-     "former professional football player who played for the New York "
-     "Giants. He is a two-time Super Bowl champion, having won Super "
-     "Bowls XLII and XLVI with the Giants."),
-]
+def corpus_examples(n_per_class=2):
+    """The first human and AI texts of the held-out test split (RAID), so the
+    demonstration set always matches the data the models were trained on."""
+    import pandas as pd
+    from paths import TEST_CSV
+    try:
+        test = pd.read_csv(TEST_CSV, keep_default_na=False)
+    except FileNotFoundError:
+        return []
+    out = []
+    for label, tag in ((0, "test human"), (1, "test ai")):
+        rows = test[test["label"] == label].head(n_per_class)
+        out += [(f"{tag} ({r.domain})", r.text) for r in rows.itertuples()]
+    return out
 
-EXAMPLES = SHORT_EXAMPLES + HC3_EXAMPLES
+
+EXAMPLES = SHORT_EXAMPLES + corpus_examples()
 
 
 def load_model(path):
@@ -211,25 +188,112 @@ def deletion_drop(pipeline, text, weights, predicted, before, k=TOP_K):
     return before - after
 
 
+WORD_RE = re.compile(r"\b\w\w+\b")
+N_RANDOM_DRAWS = 5   # random word sets averaged per text for the baselines
+
+
+def _token_counts(text):
+    counts = {}
+    for w in WORD_RE.findall(text.lower()):
+        counts[w] = counts.get(w, 0) + 1
+    return counts
+
+
+def _token_matched_sample(counts, target, rng):
+    """Random word types whose occurrences add up to (at most, and as close
+    as possible to) `target` tokens, so the baseline deletes as much text as
+    the explanation does rather than merely as many distinct words."""
+    chosen, total = [], 0
+    for w in rng.sample(list(counts), len(counts)):
+        if total + counts[w] <= target:
+            chosen.append(w)
+            total += counts[w]
+        if total == target:
+            break
+    return chosen, total
+
+
+def deletion_test(pipeline, text, weights, predicted, before, rng,
+                  k=TOP_K, n_random=N_RANDOM_DRAWS):
+    """Deletion test for one explanation, with three baselines that delete
+    random word types (same number of types), random words matched on the
+    number of tokens removed, and the text's most frequent words.
+
+    Returns None when no top feature supports the prediction."""
+    removed = supporting_words(weights, predicted, k=k)
+    if not removed:
+        return None
+    counts = _token_counts(text)
+    lime_tokens = sum(counts.get(w.lower(), 0) for w in removed)
+    vocab = list(counts)
+
+    type_sets = [rng.sample(vocab, min(len(removed), len(vocab))) for _ in range(n_random)]
+    token_sets, token_totals = [], []
+    for _ in range(n_random):
+        words, total = _token_matched_sample(counts, lime_tokens, rng)
+        token_sets.append(words)
+        token_totals.append(total)
+    frequent = sorted(counts, key=lambda w: -counts[w])[:len(removed)]
+
+    candidates = ([delete_words(text, removed)]
+                  + [delete_words(text, ws) for ws in type_sets]
+                  + [delete_words(text, ws) for ws in token_sets]
+                  + [delete_words(text, frequent)])
+    after = pipeline.predict_proba(candidates)[:, predicted]
+    lime_drop = before - float(after[0])
+    type_drop = before - float(np.mean(after[1:1 + n_random]))
+    token_drops = before - after[1 + n_random:1 + 2 * n_random]
+
+    # Drops as a share of the prediction's margin over the 0.5 threshold,
+    # capped at 1 (the prediction flips). Raw probability drops are not
+    # comparable across models: a model whose probabilities sit near 0.6
+    # cannot fall far, one at 0.99 can, whatever its explanations are worth.
+    margin = max(before - 0.5, 1e-6)
+    share = lambda d: float(np.clip(d / margin, -1.0, 1.0))
+    return {
+        "lime_drop": lime_drop,
+        "random_type_drop": type_drop,
+        "random_token_drop": float(np.mean(token_drops)),
+        "frequent_drop": before - float(after[-1]),
+        "excess_drop": lime_drop - float(np.mean(token_drops)),
+        # The faithfulness criterion: the share of the margin removed by
+        # deleting the explanation's words, minus the share removed by
+        # deleting as many random tokens. In [-1, 1].
+        "excess_margin_share": share(lime_drop) - float(np.mean([share(d) for d in token_drops])),
+        "lime_tokens": lime_tokens,
+        "random_tokens": float(np.mean(token_totals)),
+    }
+
+
+def jaccard(a, b):
+    a, b = set(a), set(b)
+    return len(a & b) / len(a | b) if a | b else 1.0
+
+
 def explanation_stability(pipeline, text, num_features=10,
-                          num_samples=NUM_SAMPLES, seeds=SEEDS):
-    """Re-explains `text` under several perturbation seeds. Returns the
-    pairwise Pearson correlations and word-overlap ratios between runs, for
-    the caller to report directly or aggregate across texts."""
+                          num_samples=NUM_SAMPLES, seeds=SEEDS, top_k=TOP_K):
+    """Re-explains `text` under several perturbation seeds. Returns, per pair
+    of runs: the Pearson correlation of the weights of shared words, the
+    shared-word ratio, and the Jaccard overlap of the top_k words by |weight|
+    (the stability criterion; unlike the correlation it does not depend on
+    how many words two runs happen to share)."""
     runs = [dict(explain_text(text, pipeline=pipeline, num_features=num_features,
                               num_samples=num_samples, seed=s))
             for s in seeds]
-    correlations, overlaps = [], []
+    correlations, overlaps, jaccards = [], [], []
     for i in range(len(runs)):
         for j in range(i + 1, len(runs)):
             shared = set(runs[i]) & set(runs[j])
             overlaps.append(len(shared) / max(len(runs[i]), len(runs[j])))
+            top_i = sorted(runs[i], key=lambda w: -abs(runs[i][w]))[:top_k]
+            top_j = sorted(runs[j], key=lambda w: -abs(runs[j][w]))[:top_k]
+            jaccards.append(jaccard(top_i, top_j))
             if len(shared) > 2:
                 a = [runs[i][w] for w in shared]
                 b = [runs[j][w] for w in shared]
                 if np.std(a) > 0 and np.std(b) > 0:
                     correlations.append(np.corrcoef(a, b)[0, 1])
-    return correlations, overlaps
+    return correlations, overlaps, jaccards
 
 
 def analyze(text, num_features=8, pipeline=None, num_samples=NUM_SAMPLES,
@@ -259,10 +323,11 @@ def analyze(text, num_features=8, pipeline=None, num_samples=NUM_SAMPLES,
     if validate:
         result["faithfulness_drop"] = deletion_drop(pipeline, text, weights,
                                                      predicted, confidence)
-        correlations, overlaps = explanation_stability(pipeline, text,
-                                                        num_samples=num_samples)
+        correlations, overlaps, jaccards = explanation_stability(
+            pipeline, text, num_samples=num_samples)
         result["stability"] = float(np.mean(correlations)) if correlations else float("nan")
         result["word_overlap"] = float(np.mean(overlaps)) if overlaps else float("nan")
+        result["top_k_jaccard"] = float(np.mean(jaccards)) if jaccards else float("nan")
 
     return result
 

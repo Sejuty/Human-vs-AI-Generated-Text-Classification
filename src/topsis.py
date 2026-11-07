@@ -69,8 +69,13 @@ def topsis(matrix, weights, directions, normalisation="vector"):
     }
 
 
-def fuzzy_topsis(matrix, weights, directions):
-    """Fuzzy TOPSIS over triangular fuzzy numbers."""
+def fuzzy_topsis(matrix, weights, directions, ideals="computed"):
+    """Fuzzy TOPSIS over triangular fuzzy numbers, after Chen (2000).
+
+    ideals="computed" takes the fuzzy positive and negative ideal solutions
+    componentwise from the alternatives (a common variant); ideals="chen"
+    uses Chen's fixed (1, 1, 1) and (0, 0, 0), for which the weights are
+    rescaled into [0, 1] so every weighted rating lies in that range."""
     x = np.asarray(matrix, dtype=float)
     if x.ndim != 3 or x.shape[2] != 3:
         raise ValueError("fuzzy matrix must have shape (alternatives, criteria, 3)")
@@ -106,11 +111,18 @@ def fuzzy_topsis(matrix, weights, directions):
             r[:, j, 2] = a_minus / safe[:, 0]
 
     # Step 2 — weight, componentwise triangle by triangle.
+    if ideals == "chen":
+        w = w / w.max()
+    elif ideals != "computed":
+        raise ValueError(f"unknown ideals {ideals!r}")
     v = r * w[None, :, :]
 
-    # Step 3 — FPIS and FNIS, per criterion, componentwise across alternatives.
-    fpis = v.max(axis=0)
-    fnis = v.min(axis=0)
+    # Step 3 — FPIS and FNIS, per criterion.
+    if ideals == "chen":
+        fpis, fnis = np.ones((n, 3)), np.zeros((n, 3))
+    else:
+        fpis = v.max(axis=0)
+        fnis = v.min(axis=0)
 
     # Step 4 — vertex distance, summed across criteria.
     def vertex(a, b):
@@ -337,6 +349,17 @@ def _check_properties():
     front = pareto_front([[10, 1], [5, 5], [1, 10], [12, 3]], directions)
     assert front == [0, 3], front
     print("pareto front         dominated alternatives removed             ok")
+
+    # Chen's fixed ideals: an alternative rated (1, 1, 1) on every criterion
+    # under full weight sits on the FPIS (CC = 1); every closeness is in [0, 1].
+    fz = np.array([[[1, 1, 1], [1, 1, 1]], [[0.2, 0.5, 0.8], [0.1, 0.3, 0.6]]])
+    chen = fuzzy_topsis(fz, np.array([[9, 9, 9], [9, 9, 9]]), [BENEFIT, BENEFIT],
+                        ideals="chen")
+    assert np.isclose(chen["closeness"][0], 1.0), chen["closeness"]
+    assert 0 < chen["closeness"][1] < 1
+    computed = fuzzy_topsis(fz, np.array([[9, 9, 9], [9, 9, 9]]), [BENEFIT, BENEFIT])
+    assert not np.allclose(chen["d_minus"], computed["d_minus"])
+    print("chen ideals          (1,1,1) alternative scores CC = 1          ok")
 
     shares = first_place_shares(matrix, directions, n_samples=200)
     assert np.isclose(shares[0], 1.0) and np.isclose(shares.sum(), 1.0), shares

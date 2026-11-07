@@ -11,16 +11,19 @@ IMPORTANCE_SCALE = {
     "very high": (7.0, 9.0, 9.0),
 }
 
-# The judgement itself. Order matches CRITERIA in benchmark.py.
+# The judgement itself. Order matches CRITERIA in benchmark.py; content_share
+# is rated only for the robustness variant that ranks with it instead of the
+# two explanation-faithfulness criteria.
 IMPORTANCE = {
-    "accuracy": (
-        "very high",
-        "the headline measure of the task",
+    "sensitivity": (
+        "high",
+        "the share of AI-generated texts the detector catches; a detector that "
+        "misses AI text fails at its task, but a miss harms no individual",
     ),
     "false_accusation_rate": (
-        "high",
-        "flagging a human author as AI is the costlier error in academic-"
-        "integrity use, and accuracy alone hides which way a model errs",
+        "very high",
+        "flagging a human author as AI is the error that harms a person in "
+        "academic-integrity use, so it outweighs a missed AI text",
     ),
     "latency_ms": (
         "medium",
@@ -36,11 +39,19 @@ IMPORTANCE = {
         "in a system built to explain itself, waiting for the explanation "
         "costs the user as much as waiting for the prediction",
     ),
+    "faithfulness": (
+        "high",
+        "an explanation that does not reflect what the model used misleads the "
+        "person reading it, which is worse than giving no explanation",
+    ),
+    "stability": (
+        "medium",
+        "an explanation that changes when it is recomputed undermines trust, "
+        "but averaging several runs can repair it at extra cost",
+    ),
     "content_share": (
         "high",
-        "an explanation made of function words is produced as quickly as any "
-        "other and tells the reader nothing, so speed alone cannot stand in "
-        "for explanation quality",
+        "an explanation made of function words is harder for a reader to act on",
     ),
 }
 
@@ -80,19 +91,21 @@ def describe(criteria):
 
 
 def _self_test():
-    criteria = ["accuracy", "false_accusation_rate", "latency_ms", "size_mb", "lime_seconds"]
+    criteria = ["sensitivity", "false_accusation_rate", "latency_ms", "size_mb",
+                "lime_seconds", "faithfulness", "stability"]
 
     fuzzy = fuzzy_weights(criteria)
-    assert fuzzy.shape == (5, 3), fuzzy.shape
+    assert fuzzy.shape == (7, 3), fuzzy.shape
     for l, m, u in fuzzy:
         assert l <= m <= u, f"invalid TFN weight: {(l, m, u)}"
-    print("TFN weights          shape (5, 3), all valid triangles          ok")
+    print("TFN weights          shape (7, 3), all valid triangles          ok")
 
     crisp = crisp_weights(criteria)
     assert np.isclose(crisp.sum(), 1.0), crisp.sum()
     print(f"crisp weights        sum to 1.0                                ok")
 
-    expected = np.array([0.294, 0.247, 0.176, 0.106, 0.176])
+    # Centroids 7, 8.33, 5, 3, 5, 7, 5 over their sum of 40.33.
+    expected = np.array([0.174, 0.207, 0.124, 0.074, 0.124, 0.174, 0.124])
     assert np.allclose(crisp, expected, atol=5e-4), np.round(crisp, 4)
     print("centroids            " + " / ".join(f"{w:.3f}" for w in crisp) + "   ok")
 
