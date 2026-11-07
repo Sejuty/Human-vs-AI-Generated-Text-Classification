@@ -6,19 +6,25 @@ predictions with LIME.
 
 CSE710 — Advanced Artificial Intelligence.
 
-**Result.** Four models are trained on the HC3 corpus and ranked on six
-criteria. A fine-tuned DistilBERT is the most accurate at 0.9817 against a
-TF-IDF baseline's 0.9267, but costs 55× the latency, 285× the storage and 137×
-the explanation time. TOPSIS and fuzzy TOPSIS both rank it last, and LinearSVM
-is selected. LIME explanations are validated by a deletion test before any of
-them are shown.
+**Result** (question-grouped split, Apple M4 run of 2026-11-07). Four models
+are trained on the HC3 corpus and ranked on six criteria measured on a
+validation split. A fine-tuned DistilBERT is the most accurate on the test
+split at 0.963, against 0.948 for LinearSVM, but the difference is not
+significant after Holm correction. It also makes the most false accusations of
+human authors (7.2%) and costs 66× the latency, 285× the storage and 161× the
+explanation time of the cheapest candidate. TOPSIS and fuzzy TOPSIS both select
+LinearSVM, which wins 82% of 10,000 random weightings. LIME explanations are
+checked against random and frequent-word deletion baselines and against
+exactly computable attributions.
 
 Explanation quality is itself one of the six criteria: `content_share` measures
 how much of an explanation is carried by content words rather than `the` and
-`and`. A fifth model trained without function words prices that tradeoff — it
-costs 4.0 accuracy points and takes content share from 28.4% to 99.9%.
+`and`. A fifth model trained without function words prices that tradeoff: it
+costs 2.9 test accuracy points and takes content share from 30.0% to 99.9%.
 
-Full write-up: [`docs/REPORT.md`](docs/REPORT.md).
+Full write-up: the paper, [`conference_101719.tex`](conference_101719.tex).
+[`docs/REPORT.md`](docs/REPORT.md) is the earlier course report, written for
+the random 80/20 split; its numbers are superseded.
 Per-file reference: [`docs/FILES.md`](docs/FILES.md).
 
 ## Layout

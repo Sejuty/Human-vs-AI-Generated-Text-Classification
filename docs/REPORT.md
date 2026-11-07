@@ -1,3 +1,10 @@
+> **Superseded.** This report describes the earlier version of the project,
+> which used a random 80/20 split and F1 as a criterion. Its numbers no longer
+> match the code. The current results (question-grouped split, false-accusation
+> rate, robustness and LIME checks) are in the paper,
+> [`conference_101719.tex`](../conference_101719.tex), and the run outputs in
+> [`runs/m4-2026-11-07/`](../runs/m4-2026-11-07/).
+
 # Human vs. AI-Generated Text: Classification, Model Selection, and Explanation
 
 **CSE710 — Advanced Artificial Intelligence**

@@ -162,8 +162,8 @@ The hardware paragraph (Methodology → Decision Criteria, "All measurements wer
 
 ## 8. Other loose ends
 
-- **Not compiled yet:** LaTeX wasn't installed on Linux. Braces, refs and citations were checked mechanically. Compile on Overleaf (project `6aeacce37c9a1898fd79dd2e`) and upload `docs/figures/criteria_comparison.png` and `docs/figures/sensitivity.png` with the `.tex`.
-- **`docs/REPORT.md`:** not updated for Tier 1 and still has old-split numbers. Update or delete.
+- **Compiled locally 2026-11-07** (Tectonic, Times metrics): no errors or undefined refs; Table X narrowed to fit. Body runs to the top of page 10, so about 3 pages over a 6-page limit. Still to do on Overleaf: LaTeX wasn't installed on Linux. Braces, refs and citations were checked mechanically. Compile on Overleaf (project `6aeacce37c9a1898fd79dd2e`) and upload `docs/figures/criteria_comparison.png` and `docs/figures/sensitivity.png` with the `.tex`.
+- ~~**`docs/REPORT.md`:** not updated for Tier 1.~~ Done 2026-11-07: marked superseded, README now points to the paper.
 - **`validate_lime.py` register check:** it found no matching phrases in the 20 texts. The paper says no conclusion is drawn; the check could be removed from the code.
 - **Before submission:** look at page count. The paper grew with five new tables; IEEE conference limits are usually 6 pages plus refs.
 
