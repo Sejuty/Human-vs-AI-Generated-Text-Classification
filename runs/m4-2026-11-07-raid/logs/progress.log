@@ -1,0 +1,29 @@
+=== 16:00:16 START 00_selftests: zsh -c for t in topsis fuzzify weights stats; do python src/$t.py; done
+=== 16:00:16 DONE 00_selftests
+=== 16:00:16 START 01_data_prep: python src/data_prep.py --from-dataset
+=== 16:00:18 DONE 01_data_prep
+=== 16:00:18 START 02_train: python src/train.py
+=== 16:00:19 DONE 02_train
+=== 16:00:19 START 03_train_candidates: python src/train_candidates.py
+=== 16:00:25 DONE 03_train_candidates
+=== 16:00:25 START 04_train_advanced: python src/train_advanced.py
+=== 16:25:38 DONE 04_train_advanced
+=== 16:25:38 START 05_benchmark: python src/benchmark.py
+=== 17:14:38 DONE 05_benchmark
+=== 17:14:38 START 06_select_model: python src/select_model.py
+=== 17:14:40 DONE 06_select_model
+=== 17:14:40 START 07_validate_lime: python src/validate_lime.py
+=== 18:10:05 DONE 07_validate_lime
+=== 18:10:05 START 08_make_figures: python src/make_figures.py
+=== 18:10:06 DONE 08_make_figures
+=== 18:10:06 START 09_surface_baseline: python src/surface_baseline.py
+=== 18:10:08 DONE 09_surface_baseline
+=== 18:10:08 START 10_vocab_split: python src/vocab_split.py
+=== 18:10:10 DONE 10_vocab_split
+=== 18:10:10 START 11_lime_ground_truth: python src/lime_ground_truth.py
+=== 18:14:39 DONE 11_lime_ground_truth
+=== 18:14:39 START 12_repeated_splits: python src/repeated_splits.py
+=== 19:58:22 DONE 12_repeated_splits
+=== 19:58:22 START 13_generalisation: python src/generalisation.py
+=== 20:24:27 DONE 13_generalisation
+=== 20:24:28 ALL DONE

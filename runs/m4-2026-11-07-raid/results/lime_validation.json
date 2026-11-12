@@ -1,0 +1,192 @@
+{
+  "LogisticRegression": {
+    "faithfulness": {
+      "mean_drop": 0.08738484218590767,
+      "min_drop": 0.009908292396665686,
+      "random_words_mean_drop": 0.004108687774632564,
+      "random_tokens_mean_drop": 0.006755307401170436,
+      "frequent_words_mean_drop": 0.010230084811012712,
+      "excess_drop": [
+        0.07407620930352828,
+        0.08062953478473721,
+        0.08656890228904629
+      ],
+      "excess_margin_share": [
+        0.5092660699251463,
+        0.5677534357171115,
+        0.6240595184091144
+      ],
+      "mean_lime_tokens": 12.88,
+      "mean_random_tokens": 12.88,
+      "n_texts": 100,
+      "median_sharpness": 0.03652703604422136,
+      "mean_confidence": 0.6615835200971243,
+      "confidence_sharpness_r": 0.22308314067550336
+    },
+    "stability": {
+      "mean_weight_correlation": 0.9870388342683947,
+      "min_weight_correlation": 0.9590868394574484,
+      "mean_word_overlap": 0.9049999999999999,
+      "top_k_jaccard": [
+        0.6442410714285715,
+        0.7160714285714287,
+        0.7898958333333332
+      ],
+      "min_text_jaccard": 0.4484126984126984,
+      "n_seeds": 3,
+      "n_texts": 20
+    }
+  },
+  "LinearSVM": {
+    "faithfulness": {
+      "mean_drop": 0.19476215388245766,
+      "min_drop": -0.0008716568847930706,
+      "random_words_mean_drop": 0.006552540418354496,
+      "random_tokens_mean_drop": 0.013593453971831704,
+      "frequent_words_mean_drop": 0.014053558140868297,
+      "excess_drop": [
+        0.15032009410944389,
+        0.181168699910626,
+        0.2098165482947877
+      ],
+      "excess_margin_share": [
+        0.35072861833376384,
+        0.4134726261104633,
+        0.47709803373276777
+      ],
+      "mean_lime_tokens": 13.09,
+      "mean_random_tokens": 13.09,
+      "n_texts": 100,
+      "median_sharpness": 0.07683681627537689,
+      "mean_confidence": 0.907028017089255,
+      "confidence_sharpness_r": -0.6972917805044881
+    },
+    "stability": {
+      "mean_weight_correlation": 0.9761008595762618,
+      "min_weight_correlation": 0.7325900869028211,
+      "mean_word_overlap": 0.7616666666666667,
+      "top_k_jaccard": [
+        0.46643353174603175,
+        0.5478174603174604,
+        0.6327579365079363
+      ],
+      "min_text_jaccard": 0.30952380952380953,
+      "n_seeds": 3,
+      "n_texts": 20
+    }
+  },
+  "XGBoost": {
+    "faithfulness": {
+      "mean_drop": 0.45210207600146535,
+      "min_drop": 0.002699613571166992,
+      "random_words_mean_drop": 0.007280684411525727,
+      "random_tokens_mean_drop": 0.018517883719287056,
+      "frequent_words_mean_drop": 0.04329666987061501,
+      "excess_drop": [
+        0.38019437695496067,
+        0.43358419228217826,
+        0.482154891745733
+      ],
+      "excess_margin_share": [
+        0.6833787490269246,
+        0.7534298246539503,
+        0.8185184566806578
+      ],
+      "mean_lime_tokens": 12.1,
+      "mean_random_tokens": 12.1,
+      "n_texts": 100,
+      "median_sharpness": 0.17864750864787923,
+      "mean_confidence": 0.8601429486274719,
+      "confidence_sharpness_r": -0.08004813136954278
+    },
+    "stability": {
+      "mean_weight_correlation": 0.9847465905227722,
+      "min_weight_correlation": 0.6958058401227648,
+      "mean_word_overlap": 0.8533333333333334,
+      "top_k_jaccard": [
+        0.6753968253968254,
+        0.7365079365079364,
+        0.8007936507936506
+      ],
+      "min_text_jaccard": 0.5079365079365079,
+      "n_seeds": 3,
+      "n_texts": 20
+    }
+  },
+  "LogisticRegression-Content": {
+    "faithfulness": {
+      "mean_drop": 0.0891217896579172,
+      "min_drop": 0.027602941437000927,
+      "random_words_mean_drop": 0.0023714259509429614,
+      "random_tokens_mean_drop": 0.0032960118092026274,
+      "frequent_words_mean_drop": 0.0029508961555266312,
+      "excess_drop": [
+        0.07907318026779875,
+        0.0858257778487146,
+        0.09221353219819917
+      ],
+      "excess_margin_share": [
+        0.5955985816641166,
+        0.6484398948074844,
+        0.7013292566019474
+      ],
+      "mean_lime_tokens": 7.98,
+      "mean_random_tokens": 7.98,
+      "n_texts": 100,
+      "median_sharpness": 0.03595709464581602,
+      "mean_confidence": 0.6367105917594408,
+      "confidence_sharpness_r": 0.3662653641350121
+    },
+    "stability": {
+      "mean_weight_correlation": 0.9927360453743782,
+      "min_weight_correlation": 0.9764997543356454,
+      "mean_word_overlap": 0.9299999999999999,
+      "top_k_jaccard": [
+        0.6888888888888888,
+        0.7698412698412698,
+        0.8420634920634921
+      ],
+      "min_text_jaccard": 0.5079365079365079,
+      "n_seeds": 3,
+      "n_texts": 20
+    }
+  },
+  "DistilBERT": {
+    "faithfulness": {
+      "mean_drop": 0.25957827906434733,
+      "min_drop": -0.009863317012786865,
+      "random_words_mean_drop": 0.023862858458111685,
+      "random_tokens_mean_drop": 0.05684767845085781,
+      "frequent_words_mean_drop": 0.157166955556022,
+      "excess_drop": [
+        0.14373564684695625,
+        0.20273060061348955,
+        0.26811935549868327
+      ],
+      "excess_margin_share": [
+        0.1968023346880201,
+        0.2762158343720023,
+        0.36182416859033434
+      ],
+      "mean_lime_tokens": 15.135416666666666,
+      "mean_random_tokens": 15.135416666666666,
+      "n_texts": 96,
+      "median_sharpness": 0.09339236489190575,
+      "mean_confidence": 0.9654788604627053,
+      "confidence_sharpness_r": 0.2865931859509728
+    },
+    "stability": {
+      "mean_weight_correlation": 0.7118016379780744,
+      "min_weight_correlation": -0.9973380745910541,
+      "mean_word_overlap": 0.37833333333333335,
+      "top_k_jaccard": [
+        0.23093088624338626,
+        0.3153439153439153,
+        0.40219080687830683
+      ],
+      "min_text_jaccard": 0.0,
+      "n_seeds": 3,
+      "n_texts": 20
+    }
+  }
+}

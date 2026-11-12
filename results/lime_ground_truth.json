@@ -1,24 +1,50 @@
 {
   "LogisticRegression": {
-    "chance_overlap": 0.08725560070972245,
-    "occlusion_spearman": 0.8752554112554111,
-    "occlusion_top5_overlap": 0.7559999999999998,
-    "linear_spearman": 0.8961125541125541,
-    "linear_top5_overlap": 0.7659999999999998,
+    "chance_overlap": 0.04631248723868714,
+    "occlusion_spearman": 0.8540476190476192,
+    "occlusion_spearman_union": 0.7979042470092854,
+    "occlusion_top5_overlap": 0.6879999999999998,
+    "occlusion_recall5": 0.9060000000000001,
+    "linear_spearman": 0.874404761904762,
+    "linear_spearman_union": 0.8268344098724388,
+    "linear_top5_overlap": 0.7339999999999999,
+    "linear_recall5": 0.892,
     "n_texts": 100
   },
   "LinearSVM": {
-    "chance_overlap": 0.08725560070972245,
-    "occlusion_spearman": 0.837844155844156,
-    "occlusion_top5_overlap": 0.6739999999999999,
+    "chance_overlap": 0.04631248723868714,
+    "occlusion_spearman": 0.8342857142857143,
+    "occlusion_spearman_union": 0.7347652234585569,
+    "occlusion_top5_overlap": 0.6659999999999998,
+    "occlusion_recall5": 0.794,
+    "n_texts": 100
+  },
+  "XGBoost": {
+    "chance_overlap": 0.04631248723868714,
+    "occlusion_spearman": 0.7723098102405332,
+    "occlusion_spearman_union": 0.6633089405942242,
+    "occlusion_top5_overlap": 0.526,
+    "occlusion_recall5": 0.6439999999999999,
     "n_texts": 100
   },
   "LogisticRegression-Content": {
-    "chance_overlap": 0.08725560070972245,
-    "occlusion_spearman": 0.9540740758319943,
-    "occlusion_top5_overlap": 0.8440000000000001,
-    "linear_spearman": 0.9403050606396391,
-    "linear_top5_overlap": 0.8219999999999997,
+    "chance_overlap": 0.04631248723868714,
+    "occlusion_spearman": 0.9233333333333333,
+    "occlusion_spearman_union": 0.9103439952182248,
+    "occlusion_top5_overlap": 0.778,
+    "occlusion_recall5": 0.972,
+    "linear_spearman": 0.9166666666666669,
+    "linear_spearman_union": 0.9097472647971178,
+    "linear_top5_overlap": 0.8019999999999997,
+    "linear_recall5": 0.9620000000000001,
+    "n_texts": 100
+  },
+  "DistilBERT": {
+    "chance_overlap": 0.04631248723868714,
+    "occlusion_spearman": 0.3282142857142858,
+    "occlusion_spearman_union": 0.281200389879487,
+    "occlusion_top5_overlap": 0.29,
+    "occlusion_recall5": 0.358,
     "n_texts": 100
   }
 }

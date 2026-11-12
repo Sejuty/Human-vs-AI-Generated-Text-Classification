@@ -1,0 +1,38 @@
+{
+  "42": {
+    "val": {
+      "accuracy": 0.8791666666666667,
+      "sensitivity": 0.9958333333333333,
+      "false_accusation_rate": 0.23750000000000004
+    },
+    "test": {
+      "accuracy": 0.9016666666666666,
+      "sensitivity": 0.9833333333333333,
+      "false_accusation_rate": 0.18000000000000005
+    }
+  },
+  "43": {
+    "val": {
+      "accuracy": 0.8916666666666667,
+      "sensitivity": 0.9916666666666667,
+      "false_accusation_rate": 0.20833333333333337
+    },
+    "test": {
+      "accuracy": 0.9,
+      "sensitivity": 0.98,
+      "false_accusation_rate": 0.18000000000000005
+    }
+  },
+  "44": {
+    "val": {
+      "accuracy": 0.88125,
+      "sensitivity": 0.9875,
+      "false_accusation_rate": 0.22499999999999998
+    },
+    "test": {
+      "accuracy": 0.91,
+      "sensitivity": 0.9833333333333333,
+      "false_accusation_rate": 0.16333333333333333
+    }
+  }
+}

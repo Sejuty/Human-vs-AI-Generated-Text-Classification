@@ -1,0 +1,32 @@
+Loaded 3000 rows from /Users/sejuty/home/human_ai/data/dataset.csv
+3000 rows, 1500 source documents
+
+Per domain (human / AI):
+label        0    1
+domain             
+abstracts  188  188
+books      188  188
+news       188  188
+poetry     188  188
+recipes    187  187
+reddit     187  187
+reviews    187  187
+wiki       187  187
+
+AI texts per generator:
+generator
+chatgpt         260
+gpt4            252
+cohere-chat     249
+llama-chat      248
+mpt-chat        246
+mistral-chat    245
+
+Words after trimming (median, by class): human 200, AI 200
+
+train: 1920 rows, 50.0% AI -> /Users/sejuty/home/human_ai/data/train.csv
+val  : 480 rows, 50.0% AI -> /Users/sejuty/home/human_ai/data/val.csv
+test : 600 rows, 50.0% AI -> /Users/sejuty/home/human_ai/data/test.csv
+real 1.42
+user 2.52
+sys 1.08

@@ -1,0 +1,39 @@
+
+raw:
+  length only            test accuracy 0.5817  FAR 0.3567
+  formatting only        test accuracy 0.6717  FAR 0.4367
+  all surface features   test accuracy 0.6917  FAR 0.3133
+
+normalised:
+  length only            test accuracy 0.5933  FAR 0.2467
+  formatting only        test accuracy 0.6317  FAR 0.4300
+  all surface features   test accuracy 0.6617  FAR 0.2333
+
+Per-class means on the test split (raw):
+                        AI   human
+log_chars            7.165   7.364
+log_words            5.367   5.604
+newlines            12.403  11.687
+space_before_punct   0.030   0.087
+split_contractions   0.000   0.000
+curly_quotes         0.163   0.720
+opener               0.047   0.007
+digits               9.353  13.053
+caps_ratio           0.022   0.029
+
+Per-class means on the test split (normalised):
+                       AI   human
+log_chars           6.929   6.996
+log_words           5.135   5.238
+newlines            0.000   0.000
+space_before_punct  0.000   0.000
+split_contractions  0.000   0.000
+curly_quotes        0.000   0.000
+opener              0.047   0.007
+digits              7.640  10.140
+caps_ratio          0.023   0.030
+
+Saved to /Users/sejuty/home/human_ai/results/surface_baseline.json
+real 1.54
+user 2.14
+sys 1.33

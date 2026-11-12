@@ -15,10 +15,9 @@
 % On Overleaf, upload them next to this file; locally they live in docs/figures/.
 \graphicspath{{./}{docs/figures/}}
 
-% \todo{} marks values from the Apple M4 run (2026-11-07, runs/m4-2026-11-07/)
-% and sentences rewritten after it. To show them in red for review, use
-% \newcommand{\todo}[1]{\textcolor{red}{#1}}.
-\newcommand{\todo}[1]{#1}
+% \todo{} marks values from the RAID run (review revision) awaiting review.
+% When reviewed, change this line to \newcommand{\todo}[1]{#1}.
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
 
 \begin{document}
 
@@ -31,71 +30,77 @@ Dhaka, Bangladesh}}
 \maketitle
 
 \begin{abstract}
-Detectors of AI-generated text are usually chosen on accuracy alone. This paper asks whether that choice survives once false accusations of human authors, inference cost and explanation quality are measured, and whether the explanations can be trusted. Four detectors (Logistic Regression, Linear SVM, XGBoost and a fine-tuned DistilBERT) are trained on a balanced 3,000-answer sample of the HC3 corpus, split by source question so that no question contributes to both training and evaluation. DistilBERT is the most accurate (\todo{96.3\%} test accuracy) but, after Holm correction, not significantly better than Linear SVM, and it wrongly flags the most human answers (\todo{7.2\%}). TOPSIS and Fuzzy TOPSIS over six criteria measured on a separate validation split both select Linear SVM. \todo{The choice holds while the quality criteria receive more than about a quarter of the weight, wins 82\% of 10,000 random weightings and 3 of 5 re-drawn splits under TOPSIS (all 5 under Fuzzy TOPSIS), but under crisp TOPSIS it changes if the explanation-readability criterion is removed.} LIME explanations agree with exactly computable attributions (rank correlation \todo{0.84--0.95}) and beat random-word deletion \todo{13- to 30-fold}, though DistilBERT's are unstable across seeds. Two cautions qualify the detection results: seven surface features such as spacing before punctuation reach \todo{93.9\%} accuracy, so HC3 is separable by formatting alone, and function words carry nearly as much signal as content words. The most accurate detector is not the one selected, and the selection is only as robust as its weights.
+Detectors of AI-generated text are usually chosen on accuracy alone. This paper asks whether that choice survives once false accusations of human authors, inference cost and the faithfulness of explanations are measured. Four detectors (Logistic Regression, Linear SVM, XGBoost and a fine-tuned DistilBERT) are trained on 1,500 prompt-paired human and machine texts from the RAID benchmark, spanning six chat generators and eight domains, with formatting normalised so that it cannot carry the label. DistilBERT detects \todo{98.3\%} of AI texts but falsely accuses \todo{18.0\%} of human authors, against \todo{4.7--6.7\%} for the classical models; over ten re-drawn splits its false-accusation rate is significantly worse than every other candidate's while its accuracy is not significantly better than the linear models'. TOPSIS and fuzzy TOPSIS over seven measured criteria, including the faithfulness and stability of LIME explanations, select Logistic Regression and never DistilBERT. Across the ten splits, crisp TOPSIS divides the choice between Logistic Regression and XGBoost while fuzzy TOPSIS selects Logistic Regression every time; the more accurate Linear SVM wins only when the explanation criteria are dropped. LIME agrees with exact occlusion attributions on the linear models (Spearman \todo{0.83--0.85}) but not on DistilBERT (\todo{0.33}), whose explanations are also the least stable. On a domain held out of training, the detectors falsely accuse up to \todo{77\%} of human authors. The most sensitive detector is the worst choice, and which simple model to deploy depends on how much explanation quality is valued.
 \end{abstract}
 
 \begin{IEEEkeywords}
-AI-generated text detection, explainable artificial intelligence, LIME, multi-criteria decision making, TOPSIS, fuzzy TOPSIS, DistilBERT, support vector machine, HC3 corpus.
+AI-generated text detection, explainable artificial intelligence, LIME, multi-criteria decision making, TOPSIS, fuzzy TOPSIS, DistilBERT, RAID benchmark.
 \end{IEEEkeywords}
 
 \section{Introduction}
-Large Language Models such as ChatGPT have changed how textual content is produced and consumed across education, academia and customer service. Alongside the gains in productivity, they raise problems of content verification, plagiarism and misrepresentation, and distinguishing human-authored from AI-generated text has become a significant question in NLP.
+Large language models such as ChatGPT have changed how text is produced in education, academia and customer service, and distinguishing human-authored from AI-generated text has become a practical problem. Detectors range from bag-of-words classifiers to fine-tuned transformers. Transformers often classify more accurately but cost more to run, store and explain, so choosing a detector means weighing accuracy against efficiency and interpretability. In academic-integrity use, the setting that motivates most detection work, the two errors are also unequal: flagging a human author as AI is a false accusation, and detectors have been shown to make such accusations disproportionately against some groups of writers~\cite{b18}.
 
-Researchers have addressed it with both traditional machine learning and transformer-based models. Transformers often classify more accurately but require greater computational resources, more storage and longer inference times, so choosing a detector means weighing accuracy against efficiency and interpretability. Transparency is a further requirement: Explainable Artificial Intelligence (XAI) methods expose the rationale behind a decision and increase trust in detection systems. In the setting that motivates most detection work, academic integrity, the two kinds of error are also not equal: flagging a human author as AI is a false accusation, whereas missing an AI-written text is a missed detection.
-
-This paper asks whether the detector chosen on accuracy remains the right choice once false accusations, inference cost and explanation quality are measured; how far the criterion weights, the normalisation and the data split can move before that choice changes; and whether the chosen model's explanations are faithful to what the model computes. To answer it, Logistic Regression, Linear SVM, XGBoost and DistilBERT are trained on the HC3 dataset with a question-grouped split, compared on accuracy, false-accusation rate, prediction time, model size, explanation time and explanation composition, and ranked by TOPSIS and Fuzzy TOPSIS. The ranking is then stress-tested against the weighting, the normalisation and five re-drawn splits, the difficulty of the task is calibrated against a surface-feature baseline, and the explanations are tested against random deletion and against exactly computable attributions.
+This paper asks whether the detector chosen on accuracy remains the right choice once false accusations, inference cost and the faithfulness of its explanations are measured; how far the weights, the normalisation, the data split and the generator can move before that choice changes; and whether the explanations reflect what the models compute. Its contributions are:
+\begin{itemize}
+\item a comparison of four detectors on a prompt-paired sample of the RAID benchmark~\cite{b19}, in which every human document is matched with one generation from its own title, across six chat generators and eight domains, with formatting normalised so that it cannot carry the label;
+\item a multi-criteria selection in which every criterion, including the faithfulness and stability of LIME explanations, is measured rather than assigned, and the fuzzy ratings are built from measurement uncertainty rather than hand-set bands;
+\item a robustness analysis of the selection over weightings, criteria, normalisation, rank reversal, ten re-drawn splits with corrected resampled tests, and held-out generators and domains;
+\item a validation of LIME on all four candidates against token-matched deletion baselines and exactly computed occlusion attributions.
+\end{itemize}
 
 \section{Literature Survey}
-\textbf{Detection corpora and detector robustness.} Guo et al.\ (2023)~\cite{b1} introduced the Human ChatGPT Comparison Corpus (HC3), a large-scale collection of question--answer pairs drawn from human experts and ChatGPT across open-domain, finance, medicine, law, psychology and computer science topics. Alongside the corpus they reported linguistic analyses and baseline detectors, showing that AI-generated text carries identifiable features usable for automated detection. Schaaff et al.\ (2024)~\cite{b2} qualified how far such results generalise, finding that detection accuracy degrades when a detector is applied outside the language, domain or generator it was trained on, which cautions against reading a single-corpus result as a general capability and motivates the domain-shift limitation acknowledged in Section~\ref{sec:limitations}. A parallel line of work detects machine text without training on it: Gehrmann et al.\ (2019)~\cite{b3} visualise per-token likelihood statistics to help a human spot generated passages, Mitchell et al.\ (2023)~\cite{b4} exploit the observation that generated text occupies regions of negative curvature in the model's log-probability function, and Kirchenbauer et al.\ (2023)~\cite{b5} instead embed a statistical watermark during sampling so that provenance can be tested directly.
+\textbf{Corpora and detectors.} Guo et al.~\cite{b1} released HC3, question--answer pairs from human experts and ChatGPT. Later benchmarks broadened the generators and domains: M4~\cite{b20} covers several generators, domains and languages, MGTBench~\cite{b21} compares detectors under a common protocol, and RAID~\cite{b19} adds eleven generators, eight domains, several decoding strategies and adversarial attacks, under which many detectors fail. Schaaff et al.~\cite{b2} likewise find that accuracy degrades outside the language, domain or generator a detector was trained on. Zero-shot detectors avoid training on machine text: GLTR~\cite{b3} visualises token likelihoods, DetectGPT~\cite{b4} and Fast-DetectGPT~\cite{b22} use the curvature of a model's log-probability, and Binoculars~\cite{b23} contrasts two models' perplexities; Ghostbuster~\cite{b24} trains a classifier on features from weaker language models, and watermarking~\cite{b5} embeds provenance during sampling. Liang et al.~\cite{b18} show that detectors flag non-native English writing as AI-generated far more often than native writing, which makes the false-accusation rate a criterion in its own right.
 
-\textbf{Classifiers.} Chen and Guestrin (2016)~\cite{b6} proposed XGBoost, a scalable gradient boosting framework combining regularization, sparsity-aware learning, weighted quantile sketching and parallel tree construction. It handles high-dimensional sparse data efficiently, which suits the TF-IDF representations used here. Sanh et al.\ (2019)~\cite{b7} produced DistilBERT by distilling BERT~\cite{b8} during pre-training under a triple loss of language modeling, distillation and cosine-distance terms. It retains about 97\% of BERT's language understanding on the GLUE benchmark using 40\% of the parameters and running 60\% faster at inference, making it a practical transformer baseline under a limited compute budget.
+\textbf{Classifiers.} XGBoost~\cite{b6} is a regularised, sparsity-aware gradient-boosting system suited to high-dimensional TF-IDF input. DistilBERT~\cite{b7} distils BERT~\cite{b8} into a model with 40\% fewer parameters that retains most of its language understanding, making it a practical transformer under a limited compute budget.
 
-\textbf{Explainability.} Ribeiro et al.\ (2016)~\cite{b9} proposed Local Interpretable Model-Agnostic Explanations (LIME), which explains an individual prediction by fitting an interpretable model in the neighbourhood of the instance, so that the input elements contributing to a decision become visible. Because the surrogate is fitted from input perturbations alone, the method applies to any classifier exposing class probabilities, which is what allows one explainer to serve both bag-of-words and transformer models in this study. The authors evaluated LIME on text and image tasks with simulated and human-subject experiments, reporting that it helped users judge the trustworthiness of individual predictions and select between models. In authorship attribution, the frequencies of function words have long been used as markers of an author's style, notably by Mosteller and Wallace~\cite{b15}, which bears on how the explanations in Section~\ref{sec:composition} should be read.
+\textbf{Explanations and their evaluation.} LIME~\cite{b9} explains one prediction by fitting a sparse linear surrogate to the model's outputs on random perturbations of the input, which lets one explainer serve bag-of-words and transformer models alike. LIME's explanations can vary between runs and between nearby inputs~\cite{b25}, and its surrogate weights have been analysed theoretically~\cite{b26}. Deletion-based evaluation removes the words an explanation ranks highest and measures the change in the prediction: ERASER calls this comprehensiveness~\cite{b27}, and ROAR~\cite{b28} shows that such scores need a baseline that removes the same amount of input. In authorship attribution, function-word frequencies have long served as markers of style~\cite{b15}.
 
-\textbf{Multi-criteria decision methods.} Zadeh (1965)~\cite{b10} introduced fuzzy sets, assigning each element a degree of membership between 0 and 1 rather than the binary membership of classical set theory, and generalised relation and convexity to that setting. Hwang and Yoon (1981)~\cite{b11} developed TOPSIS, which ranks alternatives by their distance from a constructed ideal and anti-ideal solution. Chen (2000)~\cite{b12} extended TOPSIS to fuzzy environments, representing criterion importance and alternative ratings as linguistic variables backed by triangular fuzzy numbers, and introduced a vertex-based distance measure from which a closeness coefficient is computed. Lahdelma et al.\ (1998)~\cite{b17} proposed stochastic multicriteria acceptability analysis, which replaces a single weight vector by a distribution over all weightings and reports how often each alternative ranks first.
+\textbf{Multi-criteria decision methods.} TOPSIS~\cite{b11} ranks alternatives by their distance from an ideal and an anti-ideal solution; Chen~\cite{b12} extended it to triangular fuzzy numbers~\cite{b10}. TOPSIS rankings can reverse when an alternative is added or removed~\cite{b29}. Stochastic multicriteria acceptability analysis~\cite{b17} replaces one weight vector by a distribution over weightings. MCDM methods have been used to rank classifiers, for example for financial risk prediction~\cite{b30}.
 
-\textbf{Research gap.} Taken together, the surveyed literature establishes each ingredient of this work separately but not their combination. The detection literature~\cite{b1,b2,b3,b4,b5} optimises and reports detection accuracy, treating inference cost as an implementation concern and rarely quantifying it at all; the interpretability literature~\cite{b9} supplies explanations but does not treat the cost or the reliability of producing them as a property on which models should be compared; and the MCDM literature~\cite{b10,b11,b12,b17} provides mature ranking machinery that has seldom been applied to the concrete question of which detector to deploy. Consequently, published detectors are typically selected on a single quality metric, and the resulting choice is neither shown to be robust to that preference nor accompanied by evidence that its explanations are faithful. This paper addresses that gap by measuring quality and cost criteria under identical conditions, ranking the candidates with both crisp and fuzzy TOPSIS, testing the stability of the ranking against the weighting, the normalisation and the split, and separately validating the explanations the selected model produces.
+\textbf{Research gap.} Detection work optimises and reports detection accuracy and rarely quantifies cost; explanation work rarely treats the cost or faithfulness of explanations as properties on which models should be compared; and MCDM has, to our knowledge, not been used to choose a text detector with explanation quality measured as a criterion. This paper combines the three and tests how robust the resulting choice is.
 
 \section{Dataset}
-\subsection{Data Source}
-This study uses the HC3 dataset, also known as the Human-ChatGPT Comparison Corpus, introduced by Guo et al.~\cite{b1}. The dataset includes pairs of responses, both human-written and generated by ChatGPT, to the same questions. This setup makes it a suitable resource for classifying whether a text was written by a human or by an AI. Because both types of response are elicited by the same prompts, the dataset reduces bias arising from topic differences and allows a more controlled comparison between human and AI authorship.
+\label{sec:dataset}
+\subsection{Source}
+RAID~\cite{b19} pairs human-written documents from eight domains (arXiv abstracts, book summaries, BBC news, poems, recipes, Reddit posts, IMDb reviews and Wikipedia introductions) with machine generations prompted by each document's title alone, and records the link between a generation and its source document. This study uses the labelled training split without adversarial attacks and six chat-tuned generators, the kind a student or writer would use: ChatGPT, GPT-4, Llama-2-chat, Mistral-chat, MPT-chat and Cohere-chat. Generations with random sampling and no repetition penalty were used; greedy decoding degenerates into repetition that any detector catches trivially.
 
-\subsection{Dataset Construction Pipeline}
-The original HC3 records were converted into a dataset suitable for modeling in four steps.
+HC3~\cite{b1}, a common alternative, was not used: its human answers carry tokenised contractions and spacing (``do n't'', ``word .'') that its ChatGPT answers never do and that both TF-IDF and word-piece tokenisers can read, and a class-balanced sample of it rarely contains both a human and an AI answer to the same question.
 
-\subsubsection{Flattening and Cleaning} Each HC3 record pairs a question with multiple human-written and AI-generated responses. Every response was extracted as an independent sample labelled by its origin, and the identifier of its source question was kept so that the split can be grouped by it. Leading and trailing whitespace was stripped and empty entries discarded.
+\subsection{Paired Sample}
+Each sampled human document contributes exactly one generation from its own title, so the two classes are matched on topic by construction. Documents were sampled stratified by domain (187 or 188 pairs each, 1500 pairs in all), and the generator for each document was assigned in rotation within its domain, giving \todo{245--260} generations per generator. Texts shorter than 50 words or with fewer than 30 distinct words (for example a Reddit post written in Morse code) were excluded, as were texts duplicated anywhere in the pool. The sample has 3000 texts, exactly balanced within every domain.
 
-\subsubsection{Class Balancing} An equal number of samples was drawn from each class, 1500 human-written and 1500 AI-generated, giving a balanced set of 3000 answers to 2815 distinct questions. This is considerably smaller than the full HC3 corpus of tens of thousands of pairs; the reduction keeps the pipeline, including transformer fine-tuning on six splits and repeated LIME timing, within the available compute budget, and is why the confidence intervals in Section~\ref{sec:significance} are as wide as they are. The sample contains 40 answers whose text duplicates another answer.
+\subsection{Normalisation and Length}
+\label{sec:normalisation}
+The raw texts differ in formatting by source. Human documents keep their original line wrapping (line breaks in \todo{877} of 1500 human against \todo{1178} of 1500 AI texts), spaces before punctuation (\todo{91} against \todo{2}) and typographic quotes and dashes (\todo{253} against \todo{155}). Every text was therefore normalised before any model saw it: whitespace, including line breaks, was collapsed to single spaces, tokenised contractions were rejoined, spaces before punctuation removed, and typographic quotes and dashes mapped to ASCII. Each text was then trimmed to its first 200 words, so that length cannot separate the classes (median 200 words in both); 98\% of trimmed texts fit within the transformer's 320-token window, so all candidates see the same text.
 
-\subsubsection{Artifact Audit}\label{sec:audit} Inspection of the fitted baseline coefficients revealed that the token \texttt{URL\_0} carried the strongest weight toward the human class. HC3 replaces hyperlinks in human answers with the placeholders \texttt{URL\_0}, \texttt{URL\_1}, and so on; because the human responses originate from forum platforms while the ChatGPT responses contain no links, these tokens appear in 193 of 1500 human answers (12.9\%) and 2 of 1500 AI answers (0.1\%). All tokens matching \verb|\bURL_\d+\b| were removed before splitting; the operation empties no samples. A systematic check of the raw text then found two stronger formatting artifacts that removal of a single token cannot address. Human answers carry the tokenised spacing of their source, with a space before punctuation (``word~.'') in 1318 of 1500 human answers (87.9\%) against 3 of 1500 AI answers (0.2\%). Conversely, 147 AI answers contain Windows line endings (\verb|\r\n|), which no human answer does. The TF-IDF tokeniser and the DistilBERT tokeniser both discard whitespace and punctuation, so the classifiers studied here cannot read these two artifacts directly; Section~\ref{sec:baselines} measures how far they alone separate the classes.
-
-\subsubsection{Splitting} The balanced dataset was divided into training, validation and test splits of roughly 64:16:20, stratified by label and grouped by source question (\texttt{StratifiedGroupKFold}, seed 42), so that no question contributes answers to two splits. This gives 1924 training, 483 validation and 593 test answers. Because answers to one question share topic, phrasing and sometimes text, a random split would let a model be tested on near-copies of its training data; the 40 duplicated answers make this concrete. Model selection uses the validation split only, and the test split is used once, for the figures reported in Section~\ref{sec:results}. The test split is not exactly balanced (314 AI and 279 human answers), since whole questions are assigned together.
+\subsection{Splitting}
+The sample was split 64:16:20 into training, validation and test sets (1920, 480 and 600 texts), grouped by source document and stratified by domain (\texttt{StratifiedGroupKFold}, seed 42), so a human document and the generation from its title always fall in the same split. Each split is exactly balanced. The criteria for model selection are measured on the validation split, and the test split is used only for reporting.
 
 \section{Methodology}
-The study has four phases: feature extraction, model development, model selection and explainability analysis, as shown in Fig.~\ref{fig:pipeline}. The goal is to identify a model that is accurate, avoids false accusations, is efficient and is interpretable for distinguishing human-generated from AI-generated text.
+The pipeline is shown in Fig.~\ref{fig:pipeline}.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
   box/.style={draw, rectangle, align=center, font=\scriptsize, minimum height=0.6cm, inner sep=3pt},
-  wide/.style={box, text width=3.2cm},
+  wide/.style={box, text width=3.4cm},
   model/.style={box, text width=1.25cm, minimum height=0.8cm},
   arr/.style={-{Latex[length=1.6mm]}},
   node distance=0.35cm]
-\node[wide] (hc3) {HC3 Dataset};
-\node[wide, below=of hc3] (flat) {Flatten (keep question ID)};
-\node[wide, below=of flat] (clean) {Clean \& Balance};
-\node[wide, below=of clean] (split) {Remove \texttt{URL\_n}\\Question-Grouped Train/Val/Test};
+\node[wide] (raid) {RAID (train, no attacks)};
+\node[wide, below=of raid] (pair) {One human + one generation\\per source document};
+\node[wide, below=of pair] (norm) {Normalise formatting,\\trim to 200 words};
+\node[wide, below=of norm] (split) {Source-Grouped Train/Val/Test};
 \node[model, below=0.7cm of split, xshift=-0.75cm] (svm) {Linear SVM};
 \node[model, left=0.2cm of svm] (lr) {Logistic Regression};
 \node[model, right=0.2cm of svm] (xgb) {XGBoost};
 \node[model, right=0.2cm of xgb] (bert) {DistilBERT};
-\node[wide, below=0.7cm of split, yshift=-1.3cm] (eval) {Quality \& Cost Criteria\\(Validation Split)};
-\node[wide, below=of eval] (topsis) {TOPSIS \& Fuzzy TOPSIS\\Selects Linear SVM};
-\node[wide, below=of topsis] (lime) {LIME Explanations\\Deletion \& Ground-Truth Checks};
-\draw[arr] (hc3) -- (flat);
-\draw[arr] (flat) -- (clean);
-\draw[arr] (clean) -- (split);
+\node[wide, below=0.7cm of split, yshift=-1.3cm] (eval) {Seven Criteria\\(Validation Split)};
+\node[wide, below=of eval] (topsis) {TOPSIS \& Fuzzy TOPSIS\\Selects \todo{Log.\ Reg.}};
+\node[wide, below=of topsis] (lime) {Robustness, Generalisation\\and LIME Validation};
+\draw[arr] (raid) -- (pair);
+\draw[arr] (pair) -- (norm);
+\draw[arr] (norm) -- (split);
 \foreach \m in {lr, svm, xgb, bert} {
   \draw[arr] (split.south) -- ++(0,-0.2) -| (\m.north);
   \draw[arr] (\m.south) |- ++(0,-0.2) -| (eval.north);
@@ -103,17 +108,15 @@ The study has four phases: feature extraction, model development, model selectio
 \draw[arr] (eval) -- (topsis);
 \draw[arr] (topsis) -- (lime);
 \end{tikzpicture}
-\caption{Overview of the pipeline, from HC3 preprocessing through the four candidate models and the multi-criteria selection stage to LIME explanation and validation.}
+\caption{Overview of the pipeline.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{Feature Extraction}
-Textual data must be transformed into numerical representations before being processed by machine learning algorithms. For Logistic Regression, Linear SVM and XGBoost, the Term Frequency--Inverse Document Frequency (TF-IDF) weighting scheme~\cite{b13} was employed to convert text documents into feature vectors. Both unigram and bigram representations were extracted, with the vocabulary limited to 20000 features and sublinear term-frequency scaling applied. A 20000-feature vocabulary is needed because at 5000 features bigrams consume roughly half of the available slots and domain vocabulary is excluded outright, leaving the models unable to represent content words and the explainer unable to attribute importance to them. Sublinear scaling replaces the raw term frequency with $1+\log(tf)$, so that a term repeated many times within a passage does not dominate on repetition alone. All classical models share the same front end, so any difference in accuracy between them is attributable to the learning algorithm rather than the feature representation.
-
-\subsection{Model Development}
+\subsection{Models}
+Logistic Regression, Linear SVM and XGBoost share one TF-IDF front end~\cite{b13}: unigrams and bigrams, a 20000-feature vocabulary, sublinear term frequency and scikit-learn's default tokenisation, so differences between them are attributable to the learner. Table~\ref{tab:models} gives the settings. Logistic Regression uses $C=1$ and the L-BFGS solver. \texttt{LinearSVC} ($C=1$, squared hinge loss) exposes no probabilities, which LIME requires, so it is wrapped in sigmoid (Platt) calibration fitted by five-fold cross-validation. XGBoost uses 300 trees of depth 6, learning rate 0.1 and row and column subsampling of 0.9. DistilBERT was fine-tuned from \texttt{distilbert-base-uncased} for three epochs, batch size 16, learning rate $2\times10^{-5}$ and a 320-token window; the final epoch is kept, so the validation split plays no part in training. The main model uses seed 42, and two further seeds measure how much of its result is seed noise.
 
 \begin{table}[t]
-\caption{Candidate Models Used in This Study}
+\caption{Candidate Models}
 \label{tab:models}
 \centering
 \footnotesize
@@ -121,71 +124,43 @@ Textual data must be transformed into numerical representations before being pro
 \toprule
 \textbf{Model} & \textbf{Representation} & \textbf{Classifier} \\
 \midrule
-Logistic Regression & TF-IDF (1--2 grams, 20000 features) & Logistic Regression \\
-Linear SVM & TF-IDF (1--2 grams, 20000 features) & LinearSVC + Calibration \\
-XGBoost & TF-IDF (1--2 grams, 20000 features) & 300 trees, depth 6, LR=0.1 \\
-DistilBERT & Word-piece embeddings & Fine-tuned Transformer \\
+Logistic Regression & TF-IDF (1--2 grams, 20000) & $C=1$, L-BFGS \\
+Linear SVM & TF-IDF (1--2 grams, 20000) & LinearSVC, sigmoid calibration \\
+XGBoost & TF-IDF (1--2 grams, 20000) & 300 trees, depth 6, lr 0.1 \\
+DistilBERT & Word pieces, 320 tokens & Fine-tuned, 3 epochs \\
 \midrule
-LR--Content (ablation) & TF-IDF, function words excluded & Logistic Regression \\
+LR--Content (abl.) & TF-IDF, stop words removed & $C=1$, L-BFGS \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Four candidate models were developed (Table~\ref{tab:models}). Logistic Regression serves as the baseline, being simple and effective on high-dimensional text. Linear SVM adds a margin-based classifier; since \texttt{LinearSVC} exposes no calibrated probabilities, which both LIME and the confidence analyses require, it is wrapped in a probability calibrator. XGBoost contributes an ensemble method. DistilBERT was fine-tuned to assess transformer-based contextual representations: unlike the bag-of-words models it builds each word's representation from context using self-attention, capturing word order and phrasing that TF-IDF discards by design.
-
-A fifth configuration, LR--Content, is an ablation rather than a candidate. It matches the baseline except that English function words are excluded at the feature level, so the explainer cannot attribute importance to them. It scores near-totally on the explanation-composition criterion of Section~\ref{sec:selection} by construction rather than merit, so ranking it would measure how it was built. It is reported but excluded from the ranking, and quantifies the cost of explanations made only of content words in Section~\ref{sec:composition}.
-
-DistilBERT was fine-tuned from the \texttt{distilbert-base-uncased} checkpoint for 3 epochs with a batch size of 16, a learning rate of $2\times10^{-5}$, a maximum sequence length of 256 word-piece tokens and seed 42. The truncation length is material to the comparison: HC3 responses are long-form, so the transformer is trained and evaluated on a truncated prefix of each document while the TF-IDF models observe the entire text.
+LR--Content is an ablation, not a candidate: it matches the baseline except that the 318 words of scikit-learn's English stop-word list are excluded, so its explanations consist of content words by construction. It is reported but not ranked.
 
 \subsection{Decision Criteria}
-All candidates were trained on the same training split, and all six criteria were measured on the validation split in a single run on one machine so that timings remain comparable. Two criteria describe classification quality. \emph{Accuracy} is the headline measure. The \emph{false-accusation rate} is the share of human-written validation answers classified as AI-generated, that is $1-\text{specificity}$ with AI as the positive class. It replaces the F1-score used in an earlier version of this study, because F1 summarises the same confusion matrix as accuracy and so adds little independent information, whereas the false-accusation rate isolates the error that does the most harm in an academic-integrity setting.
+Seven criteria were measured for every candidate on the validation split, on one machine, an Apple M4 (classical models on the CPU, DistilBERT on the Metal GPU backend).
+\begin{itemize}
+\item \emph{Sensitivity}: the share of AI-generated texts detected.
+\item \emph{False-accusation rate} (FAR): the share of human texts flagged as AI, $1-\text{specificity}$. Accuracy is reported but not ranked, because it is a weighted mean of sensitivity and specificity and would count errors on human texts twice.
+\item \emph{Latency}: median single-text prediction time over 100 texts, repeated five times after a warm-up.
+\item \emph{Size}: size on disk, including the vectoriser or tokeniser.
+\item \emph{Explanation time}: median time for one LIME explanation (1000 perturbation samples) over 100 texts.
+\item \emph{Faithfulness}: on the same 100 explanations, the share of each prediction's margin over the 0.5 threshold that is removed by deleting the explanation's top supporting words, minus the share removed by deleting as many random tokens (Section~\ref{sec:explain-method}).
+\item \emph{Stability}: the Jaccard overlap of the five most important LIME words between runs under three perturbation seeds, averaged over 20 texts.
+\end{itemize}
+The share of explanation weight on content words, used as a criterion in earlier work on readable explanations, is reported descriptively and as a robustness variant: it measures readability, not correctness.
 
-Three criteria describe cost. Latency is measured one text at a time rather than in batches, because the deployed classifier processes single inputs, and is reported as the median over 100 texts repeated 5 times after a discarded warm-up pass. Model size is the size on disk of the saved artifact, including the fitted vectorizer for the classical models and the weights and tokenizer for DistilBERT. Explanation time is the median wall-clock time for one LIME explanation at 1000 perturbation samples, over 100 validation texts.
-
-The sixth criterion, \emph{explanation content share}, is the percentage of total absolute LIME weight falling on words that are not English stop words, averaged over the same 100 explanations. It measures composition rather than speed: an explanation consisting of \textit{the}, \textit{and} and \textit{is} is produced as quickly as one consisting of domain vocabulary but is harder for a reader to act upon. Section~\ref{sec:composition} shows that function-word weight is nevertheless a faithful report of what the models use, so content share should be read as a preference for readable explanations rather than as a measure of their correctness.
-
-\subsection{Model Selection Using TOPSIS and Fuzzy TOPSIS}
+\subsection{TOPSIS and Fuzzy TOPSIS}
 \label{sec:selection}
-TOPSIS~\cite{b11} and Fuzzy TOPSIS~\cite{b12} were used to rank the candidates over the six criteria: accuracy and content share as benefit criteria to be maximised, and false-accusation rate, latency, model size and explanation time as cost criteria to be minimised. Latency, size and explanation time genuinely conflict with accuracy, and that conflict is what gives a multi-criteria method something to resolve; the false-accusation rate adds the direction of error that accuracy hides. The ablation is excluded from the ranking, since its content share follows from its construction.
-
-\subsubsection{Crisp TOPSIS} Given a decision matrix $X=[x_{ij}]$ for $m$ alternatives and $n$ criteria, the columns are first normalised by the vector norm,
+\subsubsection{Crisp TOPSIS} The decision matrix $X=[x_{ij}]$ is vector-normalised, $r_{ij} = x_{ij}/\sqrt{\sum_k x_{kj}^2}$, and weighted, $v_{ij} = w_j r_{ij}$. The ideal $A^+$ takes the best value of each column and the anti-ideal $A^-$ the worst; with Euclidean separations $d_i^\pm$, alternatives are ranked by
 \begin{equation}
-r_{ij} = \frac{x_{ij}}{\sqrt{\sum_{k=1}^{m} x_{kj}^2}},
-\end{equation}
-then weighted as $v_{ij} = w_j r_{ij}$ with $\sum_j w_j = 1$. Following~\cite{b11}, the positive ideal solution $A^+$ takes the column maximum on each benefit criterion and the column minimum on each cost criterion, and the negative ideal $A^-$ takes the reverse; the Euclidean separations $d_i^+$ and $d_i^-$ of each alternative from the two ideals are then computed over all $n$ criteria. Alternatives are ranked by the closeness coefficient
-\begin{equation}
-CC_i = \frac{d_i^-}{d_i^+ + d_i^-}, \qquad CC_i \in [0,1],
+CC_i = \frac{d_i^-}{d_i^+ + d_i^-} \in [0,1].
 \label{eq:cc}
 \end{equation}
-with larger values preferred. Vector normalisation preserves the ratios between raw values, so a criterion whose values span two orders of magnitude, such as model size, places one alternative far from the others; min-max normalisation, $r_{ij} = (x_{ij}-\min_k x_{kj})/(\max_k x_{kj}-\min_k x_{kj})$ for benefit criteria and its complement for cost criteria, rescales every column to the full $[0,1]$ range instead. Vector normalisation is used for the main result and min-max as a robustness check.
+Min-max normalisation is used as a robustness check.
 
-\subsubsection{Fuzzy TOPSIS} Fuzzy TOPSIS follows Chen~\cite{b12}. Each measurement is first mapped to one of six linguistic ratings using the thresholds of Table~\ref{tab:bands}, and each rating is represented by a triangular fuzzy number (TFN) $\tilde{x}_{ij} = (a_{ij}, b_{ij}, c_{ij})$ on a 0--10 scale: poor $(0,0,2)$, fair $(0,2,4)$, good $(2,4,6)$, very good $(4,6,8)$, excellent $(6,8,10)$ and outstanding $(8,10,10)$. Because cost criteria are rated on the same ``higher is better'' scale (a low latency is rated outstanding), every fuzzy criterion is treated as a benefit. Each weight is likewise a TFN $\tilde{w}_j$. Each rating is divided componentwise by $c_j^* = \max_i c_{ij}$, the largest upper bound in its column, and weighted componentwise as $\tilde{v}_{ij} = \tilde{r}_{ij} \otimes \tilde{w}_j$. The fuzzy positive and negative ideal solutions take, componentwise, the largest and smallest weighted rating in each column, and distances use the vertex method,
-\begin{equation}
-d(\tilde{a},\tilde{b}) = \sqrt{\tfrac{1}{3}\left[(a_1-b_1)^2 + (a_2-b_2)^2 + (a_3-b_3)^2\right]},
-\end{equation}
-with the closeness coefficient formed exactly as in~\eqref{eq:cc}.
+\subsubsection{Fuzzy TOPSIS} Each rating is a triangular fuzzy number (TFN) $(a,b,c)$ built from the measurement's own uncertainty: for sensitivity and specificity, the 95\% bootstrap interval and point estimate on the validation split; for faithfulness and stability, the bootstrap interval over the explained texts; for latency, the minimum, median and maximum of the five repeats; for explanation time, the quartiles over texts; size is exact. The false-accusation rate enters as specificity, because the cost normalisation below divides by each alternative's lower bound, which is zero for a rate. Following Chen~\cite{b12}, benefit ratings are divided by the largest upper bound in their column and cost ratings $(a,b,c)$ become $(a^-/c, a^-/b, a^-/a)$ with $a^-$ the column's smallest lower bound; ratings are multiplied componentwise by TFN weights, and separations use the vertex distance $d(\tilde{a},\tilde{b}) = \sqrt{\frac{1}{3}\sum_{k}(a_k-b_k)^2}$, summed over criteria. Chen defines the ideals as $(1,1,1)$ and $(0,0,0)$; the main result uses a common variant that takes them componentwise from the alternatives, and Chen's fixed ideals are reported alongside. Because the fuzzy ratings derive from the same measurements, fuzzy TOPSIS is not independent evidence; it tests whether the choice survives the measurement uncertainty.
 
-\begin{table}[t]
-\caption{Thresholds Mapping Measurements to Linguistic Ratings (a Value Beyond the Last Threshold Is Rated Poor)}
-\label{tab:bands}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccccc}
-\toprule
-\textbf{Criterion} & \textbf{Outst.} & \textbf{Excel.} & \textbf{V.\ good} & \textbf{Good} & \textbf{Fair} \\
-\midrule
-Accuracy (\%) & $>95$ & $>90$ & $>80$ & $>70$ & $>60$ \\
-False accusations (\%) & $<2$ & $<5$ & $<10$ & $<20$ & $<30$ \\
-Content share (\%) & $>90$ & $>70$ & $>50$ & $>30$ & $>15$ \\
-Latency (ms) & $<1$ & $<5$ & $<20$ & $<100$ & $<500$ \\
-Model size (MB) & $<1$ & $<10$ & $<100$ & $<500$ & $<2000$ \\
-LIME time (s) & $<0.1$ & $<1$ & $<5$ & $<30$ & $<120$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsubsection{Criterion weights} TOPSIS does not derive weights; they are an input supplied by the decision-maker, which makes the weighting the one genuinely subjective step in the procedure. It is therefore recorded here explicitly, as a linguistic importance judgement on a 1--9 TFN scale, rather than as unexplained decimals. Both weight sets derive from the same judgement: Fuzzy TOPSIS multiplies by the TFNs directly, while crisp TOPSIS uses their centroids $(l+m+u)/3$, normalised to sum to one. Table~\ref{tab:weights} states the judgement, the resulting TFNs and the crisp weights.
+\subsubsection{Weights} The weights are the one subjective input and are stated as a linguistic judgement on a 1--9 TFN scale (Table~\ref{tab:weights}); crisp TOPSIS uses the normalised centroids. False accusations rank highest, as the error that harms a person; sensitivity and faithfulness next, since a detector must detect and an unfaithful explanation misleads; latency, explanation time and stability are medium; size is low. The four quality criteria (sensitivity, FAR, faithfulness, stability) receive 0.678 of the weight.
 
 \begin{table}[t]
 \caption{Criterion Importance and Derived Weights}
@@ -196,197 +171,154 @@ LIME time (s) & $<0.1$ & $<1$ & $<5$ & $<30$ & $<120$ \\
 \toprule
 \textbf{Criterion} & \textbf{Importance} & \textbf{TFN} & $w_j$ \\
 \midrule
-Accuracy & very high & (7, 9, 9) & 0.236 \\
-False-accusation rate & high & (5, 7, 9) & 0.198 \\
-Content share & high & (5, 7, 9) & 0.198 \\
-Inference latency & medium & (3, 5, 7) & 0.142 \\
-Explanation time & medium & (3, 5, 7) & 0.142 \\
-Model size & low & (1, 3, 5) & 0.085 \\
+False-accusation rate & very high & (7, 9, 9) & 0.207 \\
+Sensitivity & high & (5, 7, 9) & 0.174 \\
+Faithfulness & high & (5, 7, 9) & 0.174 \\
+Latency & medium & (3, 5, 7) & 0.124 \\
+Explanation time & medium & (3, 5, 7) & 0.124 \\
+Stability & medium & (3, 5, 7) & 0.124 \\
+Model size & low & (1, 3, 5) & 0.074 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Accuracy is the headline measure of the task and ranks highest. The false-accusation rate ranks next, because it is the costlier of the two errors. Content share is rated equally with it, because a system built to explain its decisions should produce explanations a reader can use. Latency and explanation time are experienced directly on every use and rank below those. Model size ranks lowest, since nothing here targets a memory-constrained device. The three quality criteria together receive 0.632 of the total weight.
+\subsubsection{Robustness} The selection was tested by (i) sweeping the total quality weight from 0 to 1; (ii) re-ranking under uniform and quality-led weights, without each criterion in turn, with content share in place of faithfulness and stability, and with min-max normalisation; (iii) computing the Pareto front; (iv) drawing 10,000 weight vectors from a flat Dirichlet distribution~\cite{b17} and recording how often each candidate ranks first; (v) ranking the ablation alongside the candidates, to expose rank reversal~\cite{b29}; and (vi) repeating training and selection on ten further source-grouped splits (seeds 1--10), re-measuring sensitivity and FAR on each, and faithfulness and stability on 20 validation texts for the classical models (DistilBERT's explanation and cost criteria are carried over from the main run, as are all models' cost criteria).
 
-\subsubsection{Robustness checks} Because the weights are a judgement, the selection was tested in five further ways. First, the total weight on the quality criteria was swept from 0 to 1 in steps of 0.01, with the remainder distributed across the cost criteria in their stated proportions. Second, the ranking was recomputed under uniform weights, under the judgement of Table~\ref{tab:weights}, under a quality-led vector (0.28 accuracy, 0.20 false accusations, 0.20 content share, 0.12 latency, 0.12 explanation time, 0.08 size), without the content-share criterion, and with min-max instead of vector normalisation. Third, the Pareto front was computed: an alternative is dominated if another is at least as good on every criterion and strictly better on one, and a dominated alternative cannot win under any weighting. Fourth, following~\cite{b17}, 10,000 weight vectors were drawn uniformly from all weightings (a flat Dirichlet distribution) and the share under which each candidate ranks first was recorded. Fifth, the whole procedure was repeated on five further question-grouped splits (seeds 1--5), retraining every candidate on each and re-measuring accuracy and false-accusation rate; latency, size, explanation time and content share describe the model type rather than the split and were carried over from the main run.
+\subsection{Statistical Tests}
+On the main test split, paired predictions are compared with the exact McNemar test~\cite{b14}. Across the ten splits, differences in test accuracy, sensitivity and FAR are tested with Nadeau and Bengio's corrected resampled $t$-test~\cite{b31}, which inflates the variance by the ratio of test to training size because the training sets of different splits overlap. Each family of six pairwise comparisons is corrected with Holm's procedure~\cite{b16}, and Holm-adjusted $p$-values are reported.
+
+\subsection{Generalisation}
+To test whether the choice holds on unseen text, the candidates were retrained without one generator's documents and tested on that generator (each of the six), and without one domain (poetry, abstracts and Reddit) and tested on it. Each source document belongs to one generator and one domain, so training and test never share a document. DistilBERT was retrained on one generator fold (GPT-4) and one domain fold (poetry), on which the four candidates are re-ranked with the held-out sensitivity and FAR.
 
 \subsection{Reference Baselines}
 \label{sec:baseline-method}
-Two baselines calibrate what the candidates' accuracy means. The \emph{surface baseline} is a logistic regression on seven hand-counted features that involve no vocabulary: the logarithms of character and word counts, the number of line breaks, the number of spaces before punctuation, whether the answer opens with a stock phrase (\textit{Sure}, \textit{Yes}, \textit{It is}, \ldots), the number of digits and the proportion of capital letters. It is trained in three variants (length only, formatting only, all seven). The \emph{vocabulary split} trains the baseline logistic regression on content words only and on function words only, to locate where the lexical signal lies.
+A \emph{surface baseline}, logistic regression on nine counts involving no vocabulary (log character and word counts, line breaks, spaces before punctuation, split contractions, typographic quotes, a stock opening phrase, digits and the proportion of capitals), is trained on the raw and on the normalised texts. A \emph{vocabulary split} trains the baseline on content words only and on function words only.
 
-\subsection{Explainability Analysis and Validation}
+\subsection{Explanation Validation}
 \label{sec:explain-method}
-LIME~\cite{b9} was used to explain individual decisions. It fits a local surrogate around a prediction and identifies the words contributing most to it. Because the candidate set spans classical and transformer models, a model-agnostic method is needed to give one consistent interpretation across all of them. All explanations use 1000 perturbation samples and are computed on test texts. An explanation that no one has checked is a claim rather than evidence, so four properties were measured.
+All explanations use 1000 perturbation samples; the validation reported in Section~\ref{sec:explain-results} uses test texts, independent of the validation texts behind the criteria.
 
-\textbf{Faithfulness} is measured by a deletion test on 100 test texts. For a text $t$ with predicted class $\hat{y}$, let $S(t)$ be the words among the top eight LIME features that support $\hat{y}$ (at most five are deleted, with every occurrence removed), and write $p_t$ and $\tilde{p}_t$ for the predicted-class probability before and after their removal. Faithfulness is the mean drop $\Delta_{\text{faith}} = |T|^{-1}\sum_{t\in T}(p_t - \tilde{p}_t)$. A drop is only informative relative to what deleting arbitrary words does, so two baselines delete the same number of word types from the same text: words drawn at random (averaged over five draws), and the text's most frequent words. LIME is counted faithful on a model only if its drop is at least 0.05 and more than twice the random-deletion drop.
+\textbf{Deletion test.} For text $t$ with predicted class $\hat{y}$ and probability $p_t$, the words among the top eight LIME features that support $\hat{y}$ (at most five, every occurrence) are deleted, giving $\tilde{p}_t$. Following ROAR~\cite{b28}, the drop $p_t-\tilde{p}_t$ (ERASER's comprehensiveness~\cite{b27}) is compared with three baselines on the same text: as many random word types, random words matched on the number of \emph{tokens} removed (so deleting every ``the'' is not compared with deleting one rare word), and the text's most frequent words, each random baseline averaged over five draws. Faithfulness divides each drop by the margin $p_t-0.5$, capped at 1 where the prediction flips, so that models with differently calibrated probabilities are comparable, and subtracts the token-matched baseline.
 
-\textbf{Stability} measures whether the explanation survives LIME's own randomness. Each of 20 texts is explained under three perturbation seeds, and for each pair of runs the Pearson correlation is computed between the weights assigned to the words the two runs have in common. The reported figure is the mean of these pairwise correlations, with the minimum.
+\textbf{Stability.} Each of 20 texts is explained under three seeds; for each pair of runs the Jaccard overlap of the top five words and the Pearson correlation of the weights of shared words are recorded.
 
-\textbf{Sharpness} is the median across texts of the largest absolute LIME weight, and \textbf{mean confidence} the average predicted-class probability, reported so that explanation behaviour can be read against how confident the model was.
-
-\textbf{Agreement with exact attributions.} For models whose attributions can be computed exactly, LIME's weights were compared with two references on 100 test texts. \emph{Occlusion} is the exact change in $P(\text{AI})$ when every occurrence of one word is deleted, the quantity LIME's surrogate approximates. \emph{Linear attribution}, available for logistic regression, is each word's coefficient times its TF-IDF value, summed over the unigrams and bigrams containing it, which is the word's exact share of the model's logit. Agreement is reported as the Spearman correlation over the ten words LIME selects and as the overlap between LIME's five most important words and the reference's five, against the overlap expected by chance.
+\textbf{Agreement with exact attributions.} \emph{Occlusion}, the exact change in $P(\text{AI})$ when every occurrence of one word is deleted, needs only forward passes and is computed for all candidates. It is a single-word quantity, whereas LIME fits a surrogate to random deletions of many words at once, so the two agree only insofar as the model is close to additive. For logistic regression the \emph{linear attribution}, coefficient times TF-IDF value summed over the n-grams containing a word, is exact. Agreement is the Spearman correlation over the union of LIME's eight words and the reference's top eight (absent words weighted zero, so words LIME misses count against it), the overlap of the two top-five lists, and the recall of the reference's top five among LIME's words.
 
 \section{Results and Discussion}
 \label{sec:results}
 
 \subsection{Classification Performance}
-Table~\ref{tab:classification} reports accuracy and false-accusation rate on the held-out test split (593 answers), with AI-generated text taken as the positive class, so that sensitivity is the proportion of AI-generated answers correctly identified.
+Table~\ref{tab:classification} reports the held-out test split (600 texts, AI-generated as the positive class).
 
 \begin{table}[t]
-\caption{Test-Split Performance with 95\% Bootstrap Confidence Intervals (1000 Resamples). FAR Is the False-Accusation Rate.}
+\caption{Test-Split Performance with 95\% Bootstrap Intervals (1000 Resamples). Sens.\ Is Sensitivity; FAR the False-Accusation Rate.}
 \label{tab:classification}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lccccc}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccc}
 \toprule
-\textbf{Model} & \textbf{Acc.} & \textbf{95\% CI} & \textbf{FAR} & \textbf{95\% CI} & \textbf{Sens.} \\
+\textbf{Model} & \textbf{Accuracy} & \textbf{Sens.} & \textbf{FAR} \\
 \midrule
-Logistic Regression & \todo{0.9342} & \todo{[0.914, 0.954]} & \todo{0.057} & \todo{[0.032, 0.087]} & \todo{0.9268} \\
-Linear SVM & \todo{0.9477} & \todo{[0.931, 0.965]} & \todo{0.061} & \todo{[0.033, 0.089]} & \todo{0.9554} \\
-XGBoost & \todo{0.9292} & \todo{[0.909, 0.949]} & \todo{\textbf{0.036}} & \todo{[0.015, 0.060]} & \todo{0.8981} \\
-DistilBERT & \todo{\textbf{0.9629}} & \todo{[0.948, 0.976]} & \todo{0.072} & \todo{[0.042, 0.102]} & \todo{\textbf{0.9936}} \\
+Log.\ Reg. & \todo{0.908 [0.885, 0.933]} & \todo{0.877 [0.839, 0.913]} & \todo{0.060 [0.033, 0.087]} \\
+Linear SVM & \todo{\textbf{0.917} [0.893, 0.937]} & \todo{0.880 [0.845, 0.916]} & \todo{\textbf{0.047} [0.024, 0.073]} \\
+XGBoost & \todo{0.863 [0.837, 0.892]} & \todo{0.793 [0.748, 0.837]} & \todo{0.067 [0.040, 0.099]} \\
+DistilBERT & \todo{0.902 [0.877, 0.925]} & \todo{\textbf{0.983} [0.967, 0.997]} & \todo{0.180 [0.138, 0.225]} \\
 \midrule
-LR--Content (abl.) & \todo{0.9056} & \todo{[0.882, 0.927]} & \todo{0.090} & \todo{[0.058, 0.125]} & \todo{0.9013} \\
+LR--Content & \todo{0.888 [0.862, 0.915]} & \todo{0.857 [0.816, 0.895]} & \todo{0.080 [0.049, 0.112]} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-DistilBERT is the most accurate and misses almost no AI-generated text (\todo{2} of 314), but it also makes the most false accusations: \todo{20} of 279 human answers (\todo{7.2\%}) are flagged as AI, against \todo{10} to \todo{17} for the classical models. Its accuracy advantage is therefore bought entirely in the less harmful direction. XGBoost makes the fewest false accusations but misses the most AI text. DistilBERT reaches its result while observing only the first 256 word-piece tokens of each answer, whereas the TF-IDF models see the full text.
+DistilBERT misses only \todo{5} of 300 AI texts but flags \todo{54} of 300 human texts as AI (\todo{18.0\%}), against \todo{14} to \todo{20} for the classical models. Its two further fine-tuning seeds give test accuracies of \todo{0.900} and \todo{0.910} and false-accusation rates of \todo{0.180} and \todo{0.163}, so the behaviour is not seed noise: the transformer buys its sensitivity with false accusations. Its false-accusation rate exceeds that of every classical model in five of the eight domains, reaching \todo{0.316} on news (Table~\ref{tab:breakdown} in the appendix). On accuracy alone, Linear SVM is first and DistilBERT third.
 
-The question-grouped split removes most of the transformer's apparent lead. On an earlier version of this study that split answers at random, DistilBERT reached about 0.98 accuracy and the McNemar tests below separated it from every classical model; with answers to the same question kept together, its accuracy falls to \todo{0.963} while the linear models change by less than a point. The random split had rewarded recognising near-copies of training answers, which a fine-tuned transformer does especially well.
+On this split, exact McNemar tests (appendix, Table~\ref{tab:mcnemar}) separate only XGBoost from the two linear models (Holm-adjusted $p=\todo{0.0002}$ and $\todo{0.009}$); the accuracy differences among Logistic Regression, Linear SVM and DistilBERT are not significant (adjusted $p=\todo{1.0}$).
 
-\subsection{How Hard Is the Task?}
-\label{sec:baselines}
-Table~\ref{tab:baselines} calibrates these accuracies. A logistic regression that sees no words at all, only seven counts of length and formatting, reaches \todo{0.939} test accuracy, slightly above the TF-IDF logistic regression. The formatting features alone reach \todo{0.906}, largely through the two artifacts found in Section~\ref{sec:audit}: human answers average \todo{9.9} spaces before punctuation against \todo{0.003} for AI answers, and AI answers average \todo{1.8} line breaks against \todo{0.10}. The surface model does err differently, with a false-accusation rate of \todo{11.8\%}, about twice that of the lexical models, so the two are not interchangeable. The TF-IDF and DistilBERT tokenisers discard both artifacts, so the candidates' accuracies are not explained by them directly; but the corpus is separable by features unrelated to authorship to about the same degree, which means the high accuracies reported for HC3, here and elsewhere, overstate how hard the detection problem is.
-
-\begin{table}[t]
-\caption{Reference Baselines on the Test Split}
-\label{tab:baselines}
-\centering
-\footnotesize
-\begin{tabular}{lcc}
-\toprule
-\textbf{Model} & \textbf{Acc.} & \textbf{FAR} \\
-\midrule
-Surface: length only (2 features) & \todo{0.858} & \todo{0.201} \\
-Surface: formatting only (5 features) & \todo{0.906} & \todo{0.194} \\
-Surface: all 7 features & \todo{0.939} & \todo{0.118} \\
-\midrule
-LR, TF-IDF, full vocabulary & \todo{0.934} & \todo{0.057} \\
-LR, content words only & \todo{0.906} & \todo{0.090} \\
-LR, function words only & \todo{0.902} & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The \texttt{URL\_n} placeholders, by contrast, turn out to matter little once the split is grouped: \todo{training and testing the baseline with and without them changes its test accuracy by a single answer (0.9359 with, 0.9342 without).}
-
-\subsection{Statistical Significance Analysis}
-\label{sec:significance}
-The bootstrap intervals in Table~\ref{tab:classification} overlap for every pair of candidates. Comparing independent intervals is, however, a conservative proxy, because all models are evaluated on the same 593 answers and make correlated errors. The appropriate test for paired predictions is McNemar's test~\cite{b14}, which conditions on the discordant cases. With six pairwise comparisons, the chance of at least one false positive at the 0.05 level is well above 5\%, so the $p$-values were corrected with Holm's step-down procedure~\cite{b16}: the smallest $p$ is compared with $0.05/6$, the next with $0.05/5$, and so on, stopping at the first that fails. Table~\ref{tab:mcnemar} reports the exact two-sided test, where $b$ counts answers the first model gets right and the second wrong, and $c$ the converse.
+\subsection{Results over Ten Re-Drawn Splits}
+Table~\ref{tab:repeated} repeats the comparison over ten further source-grouped splits.
 
 \begin{table}[t]
-\caption{Exact Two-Sided McNemar Tests on the Test Split, Holm-Corrected}
-\label{tab:mcnemar}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Comparison} & $b$ & $c$ & $p$ & \textbf{Holm} \\
-\midrule
-Log.\ Reg.\ vs.\ Linear SVM & \todo{4} & \todo{12} & \todo{0.077} & -- \\
-Log.\ Reg.\ vs.\ XGBoost & \todo{22} & \todo{19} & \todo{0.76} & -- \\
-Log.\ Reg.\ vs.\ DistilBERT & \todo{16} & \todo{33} & \todo{0.021} & -- \\
-Linear SVM vs.\ XGBoost & \todo{24} & \todo{13} & \todo{0.099} & \todo{--} \\
-Linear SVM vs.\ DistilBERT & \todo{15} & \todo{24} & \todo{0.20} & -- \\
-XGBoost vs.\ DistilBERT & \todo{17} & \todo{37} & \todo{0.0091} & \todo{--} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\todo{No difference survives correction. The closest, DistilBERT against XGBoost ($p = 0.0091$), narrowly misses the first Holm threshold of $0.05/6 \approx 0.0083$.} DistilBERT is not significantly more accurate than Linear SVM (\todo{$p = 0.20$}); its advantage over Logistic Regression (\todo{$p = 0.021$}) would pass an uncorrected test but not the corrected one. On this test split the accuracy ordering of the \todo{candidates} is therefore not established, which is itself a reason to decide between them on the other criteria.
-
-Table~\ref{tab:repeated} shows the same comparison over five re-drawn question-grouped splits. The ordering of mean accuracy is stable (DistilBERT, then Linear SVM, Logistic Regression, XGBoost), and the gap between DistilBERT and Linear SVM, about \todo{2.3} points, is \todo{three to four times} the split-to-split standard deviation. The false-accusation rates, by contrast, overlap almost completely: across splits no candidate reliably makes fewer false accusations than another\todo{, and DistilBERT, which makes the most on the main test split, has the lowest mean rate over the five further splits}.
-
-\begin{table}[t]
-\caption{Test Results over Five Further Question-Grouped Splits (Mean $\pm$ Standard Deviation) and Number of Splits on Which Each Model Ranks First}
+\caption{Test Results over Ten Further Source-Grouped Splits (Mean $\pm$ SD) and Number of Splits on Which Each Model Ranks First}
 \label{tab:repeated}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Model} & \textbf{Accuracy} & \textbf{FAR} & \textbf{TOPSIS} & \textbf{Fuzzy} \\
+\textbf{Model} & \textbf{Accuracy} & \textbf{Sens.} & \textbf{FAR} & \textbf{TOPSIS} & \textbf{Fuzzy} \\
 \midrule
-Logistic Regression & \todo{0.922 $\pm$ 0.010} & \todo{0.059 $\pm$ 0.016} & \todo{1/5} & \todo{0/5} \\
-Linear SVM & \todo{0.948 $\pm$ 0.007} & \todo{0.057 $\pm$ 0.016} & \todo{3/5} & \todo{5/5} \\
-XGBoost & \todo{0.909 $\pm$ 0.010} & \todo{0.048 $\pm$ 0.015} & \todo{1/5} & \todo{0/5} \\
-DistilBERT & \todo{0.971 $\pm$ 0.005} & \todo{0.046 $\pm$ 0.010} & \todo{0/5} & \todo{0/5} \\
+Log.\ Reg. & \todo{0.888 $\pm$ .013} & \todo{0.842 $\pm$ .022} & \todo{0.066 $\pm$ .013} & \todo{5} & \todo{10} \\
+Linear SVM & \todo{0.907 $\pm$ .014} & \todo{0.871 $\pm$ .023} & \todo{0.058 $\pm$ .011} & \todo{0} & \todo{0} \\
+XGBoost & \todo{0.837 $\pm$ .012} & \todo{0.762 $\pm$ .020} & \todo{0.089 $\pm$ .019} & \todo{5} & \todo{0} \\
+DistilBERT & \todo{0.892 $\pm$ .015} & \todo{0.975 $\pm$ .011} & \todo{0.191 $\pm$ .029} & \todo{0} & \todo{0} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Multi-Criteria Model Selection Results}
-Table~\ref{tab:criteria} and Fig.~\ref{fig:criteria} report the six criteria as measured on the validation split, which is what the ranking uses.
+The corrected resampled $t$-tests confirm the single-split picture and sharpen it. DistilBERT's false-accusation rate is significantly higher than every classical model's (mean difference \todo{0.10--0.13}, Holm-adjusted $p \le \todo{0.002}$), and its sensitivity significantly higher, but its accuracy does not differ significantly from Logistic Regression's or Linear SVM's (adjusted $p=\todo{0.71}$ and $\todo{0.30}$). Linear SVM is significantly more accurate than Logistic Regression (\todo{+1.9} points, adjusted $p=\todo{0.008}$), while none of the false-accusation differences among the three classical models is significant. The single test split hid the first of these results: with ten splits, Linear SVM's accuracy lead over Logistic Regression is real, and the trade-off between them is a genuine one.
+
+\subsection{Calibrating the Task}
+\label{sec:baselines}
+A logistic regression on nine counts involving no vocabulary reaches \todo{0.692} test accuracy on the raw texts and \todo{0.662} after normalisation (appendix, Table~\ref{tab:baselines}); applied to a 3,000-answer HC3 sample, seven of the same features reach 0.94. Normalisation removes the formatting cues (line breaks, spacing, typographic quotes) on which most of the raw-text baseline rests, and what remains (digits, capitalisation, length) is closer to style than to source formatting, so the detectors' accuracies here are not explained by a shortcut. The vocabulary split locates the lexical signal mainly in content words: content words alone reach \todo{0.888} and function words alone \todo{0.810}, against \todo{0.908} on the full vocabulary.
+
+\subsection{Multi-Criteria Model Selection}
+Table~\ref{tab:criteria} and Fig.~\ref{fig:criteria} report the seven criteria on the validation split.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{criteria_comparison.png}
-\caption{The decision criteria on the validation split. The cost criteria are plotted on logarithmic axes because they span up to \todo{285}-fold, whereas accuracy differs by under \todo{four} points.}
+\caption{The seven criteria on the validation split, with the spreads from which the fuzzy ratings are built. Cost criteria are on logarithmic axes.}
 \label{fig:criteria}
 \end{figure*}
 
 \begin{table}[t]
-\caption{Quality and Cost Criteria on the Validation Split}
+\caption{Criteria on the Validation Split. Faith.\ Is Faithfulness, Stab.\ Stability; Content Share Is Descriptive.}
 \label{tab:criteria}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{lcccccccc}
 \toprule
-\textbf{Model} & \textbf{Acc.} & \textbf{FAR} & \textbf{Lat.\ (ms)} & \textbf{Size (MB)} & \textbf{LIME (s)} & \textbf{Content (\%)} \\
+\textbf{Model} & \textbf{Sens.} & \textbf{FAR} & \textbf{Lat.} & \textbf{Size} & \textbf{LIME} & \textbf{Faith.} & \textbf{Stab.} & \textbf{Cont.} \\
+ & & & (ms) & (MB) & (s) & & & (\%) \\
 \midrule
-Log.\ Reg. & \todo{0.9420} & \todo{0.056} & \todo{0.31} & \todo{0.90} & \todo{0.09} & \todo{30.0} \\
-Linear SVM & \todo{0.9607} & \todo{0.052} & \todo{1.23} & \todo{1.51} & \todo{0.09} & \todo{37.6} \\
-XGBoost & \todo{0.9234} & \todo{0.052} & \todo{0.66} & \todo{1.20} & \todo{0.09} & \todo{26.2} \\
-DistilBERT & \todo{0.9627} & \todo{0.068} & \todo{20.41} & \todo{256.33} & \todo{13.86} & \todo{41.5} \\
+Log.\ Reg. & \todo{0.875} & \todo{0.088} & \todo{0.30} & \todo{0.89} & \todo{0.08} & \todo{0.61} & \todo{0.71} & \todo{44} \\
+Linear SVM & \todo{0.900} & \todo{0.067} & \todo{1.06} & \todo{1.50} & \todo{0.08} & \todo{0.52} & \todo{0.60} & \todo{47} \\
+XGBoost & \todo{0.783} & \todo{0.167} & \todo{0.57} & \todo{1.22} & \todo{0.09} & \todo{0.83} & \todo{0.74} & \todo{20} \\
+DistilBERT & \todo{0.996} & \todo{0.238} & \todo{24.1} & \todo{256} & \todo{18.3} & \todo{0.29} & \todo{0.34} & \todo{54} \\
 \midrule
-LR--Content & \todo{0.8923} & \todo{0.148} & \todo{0.36} & \todo{0.93} & \todo{0.07} & \todo{99.9} \\
+LR--Content & \todo{0.879} & \todo{0.121} & \todo{0.27} & \todo{0.91} & \todo{0.07} & \todo{0.71} & \todo{0.73} & \todo{100} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{On the validation split DistilBERT is the most accurate candidate, but by a single answer (465 against Linear SVM's 464 of 483), and it makes the most false accusations (17 of 250, against 13 for Linear SVM and XGBoost); it is also} \todo{66} times slower, \todo{285} times larger and \todo{161} times more expensive to explain than the cheapest candidate on each criterion. Table~\ref{tab:ranking} gives the resulting rankings.
+DistilBERT is \todo{80} times slower, \todo{288} times larger and \todo{220} times more expensive to explain than the cheapest candidate on each criterion, and its explanations are the least faithful and least stable. Timing noise does not decide anything: the inter-quartile ranges of latency (e.g.\ \todo{1.05--1.06}~ms for Linear SVM) are far narrower than the gaps between models, and the three classical models' explanation times are effectively equal (\todo{0.08--0.09}~s), so that criterion separates only DistilBERT. Table~\ref{tab:ranking} gives the rankings.
 
 \begin{table}[t]
-\caption{TOPSIS and Fuzzy TOPSIS Rankings at the Weights of Table~\ref{tab:weights}}
+\caption{Closeness Coefficients at the Weights of Table~\ref{tab:weights}}
 \label{tab:ranking}
 \centering
 \footnotesize
-\begin{tabular}{clcc}
+\begin{tabular}{lccc}
 \toprule
-\textbf{Rank} & \textbf{Model} & \textbf{TOPSIS CC} & \textbf{Fuzzy CC} \\
+\textbf{Model} & \textbf{TOPSIS} & \textbf{Fuzzy} & \textbf{Fuzzy, Chen ideals} \\
 \midrule
-1 & Linear SVM & \todo{0.9434} & \todo{0.9039} \\
-2 & Logistic Regression & \todo{0.8641} & \todo{0.6457} \\
-3 & XGBoost & \todo{0.8291} & \todo{0.6160} \\
-4 & DistilBERT & \todo{0.1696} & \todo{0.3543} \\
+Log.\ Reg. & \todo{\textbf{0.860}} & \todo{\textbf{0.876}} & \todo{\textbf{0.567}} \\
+Linear SVM & \todo{0.824} & \todo{0.613} & \todo{0.482} \\
+XGBoost & \todo{0.753} & \todo{0.751} & \todo{0.527} \\
+DistilBERT & \todo{0.080} & \todo{0.061} & \todo{0.295} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Both methods rank Linear SVM first and DistilBERT last, and agree on the complete ordering. Three features deserve comment. First, Linear SVM's wide fuzzy margin rests on a category boundary: its validation accuracy (\todo{464} of 483) clears the 95\% threshold of Table~\ref{tab:bands} with \todo{five} answers to spare and is rated outstanding, whereas Logistic Regression and XGBoost are rated excellent. Second, all four candidates fall in the same false-accusation band (5--10\%, very good), so Fuzzy TOPSIS cannot see the differences on that criterion at all; Linear SVM is \todo{one} answer away from the band above. Third, DistilBERT's low crisp coefficient reflects the scale of its cost disadvantage under vector normalisation, where its 256\,MB dominates the size column, rather than a correspondingly large difference in merit.
-
-Ranked alongside the candidates, the ablation would attain a crisp closeness of \todo{0.707} and be selected, ahead of Linear SVM at \todo{0.697}, despite the lowest accuracy and the highest false-accusation rate of any model. Its lead comes from a content share of \todo{99.9\%, all but guaranteed} by its construction, which is why it is reported rather than ranked.
+All three methods select Logistic Regression and rank DistilBERT last. Linear SVM is more accurate and accuses fewer humans, but Logistic Regression is \todo{3.5} times faster and its explanations are more faithful (\todo{0.61} against \todo{0.52}) and more stable (\todo{0.71} against \todo{0.60}). XGBoost has the most faithful and stable explanations of all but the weakest detection among the classical models. Under fuzzy TOPSIS, which works from the measurement intervals, Linear SVM falls to third.
 
 \subsection{Robustness of the Selection}
 \label{sec:sensitivity}
-Table~\ref{tab:robust} and Fig.~\ref{fig:sensitivity} summarise how the selection responds to changes in the weighting, the normalisation and the split.
+Table~\ref{tab:robust} and Fig.~\ref{fig:sensitivity} summarise how the selection responds to the weights, the criteria, the normalisation and the split.
 
 \begin{table}[t]
-\caption{Winner under Alternative Weightings, Normalisations and Splits}
+\caption{Winner under Alternative Weightings, Criteria, Normalisations and Splits}
 \label{tab:robust}
 \centering
 \footnotesize
@@ -395,18 +327,20 @@ Table~\ref{tab:robust} and Fig.~\ref{fig:sensitivity} summarise how the selectio
 \toprule
 \textbf{Variation} & \textbf{TOPSIS} & \textbf{Fuzzy TOPSIS} \\
 \midrule
-Stated weights (Table~\ref{tab:weights}) & Linear SVM & Linear SVM \\
-Uniform weights & \todo{Linear SVM} & \todo{Linear SVM} \\
-Quality-led weights & \todo{Linear SVM} & \todo{Linear SVM} \\
-Without content share & \todo{XGBoost} & \todo{Linear SVM} \\
-Min-max normalisation & \todo{Linear SVM} & -- \\
-Quality weight $<$ \todo{0.255} / \todo{0.315} & \todo{Log.\ Reg.} & \todo{Log.\ Reg.} \\
-Five re-drawn splits & \todo{SVM 3, LR 1, XGB 1} & \todo{SVM 5} \\
+Stated/uniform/quality-led & \todo{Log.\ Reg.} & \todo{Log.\ Reg.} \\
+Any one criterion removed, except: & \todo{Log.\ Reg.} & \todo{Log.\ Reg.} \\
+\quad without false accusations & \todo{XGBoost} & \todo{Log.\ Reg.} \\
+\quad without faithfulness & \todo{Linear SVM} & \todo{Log.\ Reg.} \\
+No explanation criteria & \todo{Linear SVM} & \todo{Log.\ Reg.} \\
+Content share instead & \todo{Linear SVM} & \todo{Log.\ Reg.} \\
+Min-max normalisation & \todo{Log.\ Reg.} & -- \\
+Quality weight 0 to 1 & \todo{Log.\ Reg.} & \todo{LR; XGB above 0.905} \\
+Ten re-drawn splits & \todo{LR 5, XGB 5} & \todo{LR 10} \\
 \midrule
 \multicolumn{3}{l}{Share of 10,000 random weightings won (\%)} \\
-\quad & \multicolumn{2}{l}{SVM / LR / XGB / DistilBERT} \\
-\quad vector normalisation & \multicolumn{2}{l}{\todo{82.2 / 13.3 / 4.4 / 0.1}} \\
-\quad min-max normalisation & \multicolumn{2}{l}{\todo{98.1 / 0.2 / 0.2 / 1.5}} \\
+\quad & \multicolumn{2}{l}{LR / SVM / XGB / DistilBERT} \\
+\quad vector normalisation & \multicolumn{2}{l}{\todo{52.6 / 17.4 / 30.0 / 0.0}} \\
+\quad min-max normalisation & \multicolumn{2}{l}{\todo{45.4 / 30.5 / 21.2 / 3.0}} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -414,86 +348,180 @@ Five re-drawn splits & \todo{SVM 3, LR 1, XGB 1} & \todo{SVM 5} \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{sensitivity.png}
-\caption{Sensitivity of the ranking to the quality/cost weight balance under TOPSIS (left) and Fuzzy TOPSIS (right). Dashed lines mark changes of winner: Logistic Regression ranks first below a quality weight of about \todo{0.26} (TOPSIS) or \todo{0.32} (Fuzzy TOPSIS), and Linear SVM above it. The stated weighting places 0.632 on quality.}
+\caption{Closeness against the total weight on the quality criteria (sensitivity, FAR, faithfulness, stability) under TOPSIS (left) and fuzzy TOPSIS (right). Logistic Regression ranks first throughout under TOPSIS; under fuzzy TOPSIS XGBoost overtakes it above a quality weight of \todo{0.905}. The stated weighting places 0.678 on quality.}
 \label{fig:sensitivity}
 \end{figure*}
 
-\textbf{Weight balance.} When the quality criteria receive less than about \todo{0.255} of the total weight under TOPSIS, or \todo{0.315} under Fuzzy TOPSIS, the cheapest model, Logistic Regression, ranks first; above that Linear SVM ranks first up to a quality weight of 1. Unlike an earlier random-split version of this study, DistilBERT never takes over at high quality weight\todo{: on the validation split its accuracy lead is a single answer, while its false-accusation rate is the highest of the candidates. The stated weighting (0.632) lies well inside Linear SVM's band, 0.38 above the TOPSIS crossover, so the selection requires only that quality receive more than about a quarter of the weight.}
+\textbf{What is robust.} DistilBERT is never selected: it ranks last on the main split and on all ten re-drawn splits under both methods, wins none of 10,000 random weightings under vector normalisation and \todo{3\%} under min-max, and is the only candidate significantly worse on false accusations. A classical model is always chosen, and the choice is insensitive to the quality/cost balance: Logistic Regression ranks first under TOPSIS at every quality weight from 0 to 1.
 
-\textbf{No candidate is dominated.} All four candidates lie on the Pareto front: none is at least as good as another on every criterion. \todo{DistilBERT leads on accuracy and content share, Linear SVM on explanation time and (tied with XGBoost) on false accusations, Logistic Regression on latency and size,} and XGBoost beats Logistic Regression on false accusations and Linear SVM on latency. Which one wins is therefore decided by the weights rather than by the measurements alone.
+\textbf{What depends on the judgement.} Which classical model wins depends on how explanations are valued. Without the faithfulness criterion, or without any explanation criterion, crisp TOPSIS selects the more accurate Linear SVM; with the false-accusation rate removed, it selects XGBoost, whose explanations are the most faithful. Across the ten re-drawn splits, crisp TOPSIS divides first place evenly between Logistic Regression and XGBoost, while fuzzy TOPSIS, which discounts differences inside the measurement uncertainty, selects Logistic Regression every time. The selection should therefore be read as ``a linear or tree-based bag-of-words model, Logistic Regression under the stated weights,'' not as evidence that Logistic Regression is uniformly best.
 
-\textbf{Random weightings.} Over 10,000 weightings drawn uniformly at random, Linear SVM ranks first in \todo{82.2\%} under vector normalisation and \todo{98.1\%} under min-max normalisation, with Logistic Regression the only other frequent winner. DistilBERT almost never wins. The selection is therefore the most probable outcome across weightings, not merely the outcome of the stated one, but it is not unanimous.
+\textbf{No candidate is dominated, and scores are relative.} All four candidates lie on the Pareto front. Ranking the ablation alongside them changes every closeness coefficient (Logistic Regression \todo{0.860} to \todo{0.873}) and places the ablation second, between Logistic Regression and Linear SVM, although the candidates' order is unchanged: TOPSIS scores are relative to the set of alternatives~\cite{b29}, which is why the ablation is reported rather than ranked.
 
-\todo{\textbf{The content-share criterion decides the crisp ranking.} Removing content share changes the crisp TOPSIS winner to XGBoost, which matches Linear SVM on false accusations and is faster; Fuzzy TOPSIS keeps Linear SVM. Under crisp TOPSIS, Linear SVM's lead over XGBoost thus rests on its explanations containing a higher share of content words (37.6\% against 26.2\%). Section~\ref{sec:composition} shows that this criterion measures readability rather than correctness, so the crisp selection should be read as conditional on valuing readable explanations.}
+\subsection{Generalisation to Unseen Generators and Domains}
+Table~\ref{tab:generalisation} reports the held-out folds.
 
-\textbf{Re-drawn splits.} On five further question-grouped splits, \todo{Linear SVM ranks first on all five under Fuzzy TOPSIS and on three under TOPSIS, with Logistic Regression and XGBoost first once each. Under crisp TOPSIS the choice among the classical models depends on the split, which matches the McNemar result that they are not separable on accuracy; the exclusion of DistilBERT does not.}
+\begin{table}[t]
+\caption{Accuracy / FAR on a Held-Out Generator or Domain (Trained without It)}
+\label{tab:generalisation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Held out} & \textbf{Log.\ Reg.} & \textbf{Linear SVM} & \textbf{XGBoost} & \textbf{DistilBERT} \\
+\midrule
+ChatGPT & \todo{.938/.069} & \todo{.952/.073} & \todo{.885/.081} & -- \\
+GPT-4 & \todo{.869/.075} & \todo{.863/.087} & \todo{.766/.099} & \todo{.885/.179} \\
+Llama-chat & \todo{.907/.044} & \todo{.946/.028} & \todo{.847/.073} & -- \\
+Mistral-chat & \todo{.896/.073} & \todo{.922/.057} & \todo{.851/.086} & -- \\
+MPT-chat & \todo{.900/.098} & \todo{.919/.081} & \todo{.862/.085} & -- \\
+Cohere-chat & \todo{.759/.028} & \todo{.777/.032} & \todo{.743/.036} & -- \\
+\midrule
+Poetry & \todo{.809/.032} & \todo{.830/.053} & \todo{.689/.074} & \todo{.774/.021} \\
+Abstracts & \todo{.609/.766} & \todo{.638/.707} & \todo{.707/.527} & -- \\
+Reddit & \todo{.553/.000} & \todo{.623/.000} & \todo{.602/.016} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unseen generators are mostly handled: accuracy stays within \todo{0.74--0.95}, and Cohere-chat is the hardest generator to detect. On the two folds where DistilBERT was retrained, TOPSIS with the held-out sensitivity and false-accusation rate still selects Logistic Regression and ranks DistilBERT last. Unseen domains are a different matter. Without abstracts in training, every model flags most human abstracts as AI (false-accusation rate \todo{0.53--0.77}); without Reddit, the models accuse no one but miss most AI-written posts. The selection transfers; the detectors' reliability does not, and a false-accusation rate measured in-domain says little about a domain the detector has not seen.
 
 \subsection{Explainability Analysis}
 \label{sec:explain-results}
-Table~\ref{tab:lime} reports the deletion test with its two baselines, together with stability, sharpness and mean confidence.
+Table~\ref{tab:lime} reports the deletion test and stability on test texts.
 
 \begin{table*}[t]
-\caption{LIME Explanation Validation on Test Texts. Deletion Drops over 100 Texts; Stability over 20 Texts under 3 Perturbation Seeds.}
+\caption{LIME Validation on Test Texts. Deletion Drops over 100 Texts; Stability over 20 Texts under 3 Seeds.}
 \label{tab:lime}
 \centering
 \footnotesize
-\begin{tabular}{lccccccccc}
+\begin{tabular}{lcccccccccc}
 \toprule
- & \multicolumn{4}{c}{\textbf{Mean probability drop after deletion}} & & \multicolumn{2}{c}{\textbf{Stability}} & & \\
-\cmidrule(lr){2-5}\cmidrule(lr){7-8}
-\textbf{Model} & LIME words & min & random words & most frequent & & mean & min & \textbf{Sharpness} & \textbf{Mean conf.} \\
+ & \multicolumn{5}{c}{\textbf{Mean probability drop after deletion}} & & \multicolumn{3}{c}{\textbf{Stability}} & \\
+\cmidrule(lr){2-6}\cmidrule(lr){8-10}
+\textbf{Model} & LIME words & random types & random tokens & frequent & margin share & & Jaccard & corr. & min corr. & \textbf{Mean conf.} \\
 \midrule
-Logistic Regression & \todo{+0.133} & \todo{+0.047} & \todo{+0.010} & \todo{+0.007} & & \todo{0.990} & \todo{0.970} & \todo{0.059} & \todo{0.723} \\
-Linear SVM & \todo{+0.232} & \todo{+0.000} & \todo{+0.008} & \todo{+0.024} & & \todo{0.977} & \todo{0.795} & \todo{0.072} & \todo{0.955} \\
-XGBoost & \todo{+0.375} & \todo{+0.002} & \todo{+0.025} & \todo{+0.084} & & \todo{0.922} & \todo{0.283} & \todo{0.088} & \todo{0.939} \\
-DistilBERT & \todo{+0.212} & \todo{$-$0.007} & \todo{+0.017} & \todo{+0.169} & & \todo{0.795} & \todo{$-$0.877} & \todo{0.079} & \todo{0.987} \\
+Logistic Regression & \todo{+0.087} & \todo{+0.004} & \todo{+0.007} & \todo{+0.010} & \todo{0.57} & & \todo{0.72} & \todo{0.99} & \todo{0.96} & \todo{0.66} \\
+Linear SVM & \todo{+0.195} & \todo{+0.007} & \todo{+0.014} & \todo{+0.014} & \todo{0.41} & & \todo{0.55} & \todo{0.98} & \todo{0.73} & \todo{0.91} \\
+XGBoost & \todo{+0.452} & \todo{+0.007} & \todo{+0.019} & \todo{+0.043} & \todo{0.75} & & \todo{0.74} & \todo{0.99} & \todo{0.70} & \todo{0.86} \\
+DistilBERT & \todo{+0.260} & \todo{+0.024} & \todo{+0.057} & \todo{+0.157} & \todo{0.28} & & \todo{0.32} & \todo{0.71} & \todo{$-$1.00} & \todo{0.97} \\
 \midrule
-LR--Content & \todo{+0.128} & \todo{+0.036} & \todo{+0.005} & \todo{$-$0.002} & & \todo{0.994} & \todo{0.964} & \todo{0.053} & \todo{0.671} \\
+LR--Content & \todo{+0.089} & \todo{+0.002} & \todo{+0.003} & \todo{+0.003} & \todo{0.65} & & \todo{0.77} & \todo{0.99} & \todo{0.98} & \todo{0.64} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\textbf{Faithfulness.} On every model, deleting the words LIME highlights lowers the predicted-class probability far more than deleting the same number of random words: by a factor of \todo{13 to 30} for the classical models and \todo{13} for DistilBERT. All five pass the criterion of Section~\ref{sec:explain-method}. The most-frequent-word baseline is more demanding. For the linear models it barely moves the prediction, but for DistilBERT deleting a text's most common words already produces \todo{four fifths} of the LIME drop (\todo{0.169} against \todo{0.212}), so LIME adds comparatively little over a frequency heuristic on that model. The minima qualify the averages: on at least one text the highlighted words of Linear SVM, XGBoost and DistilBERT were nearly irrelevant, and for DistilBERT deleting them slightly increased confidence. Faithfulness holds on average, not on every instance.
+\textbf{Faithfulness.} On every model, deleting LIME's words lowers the predicted-class probability far more than deleting as many random tokens: by \todo{13} to \todo{27} times for the classical models but only \todo{4.6} times for DistilBERT. Matching on tokens matters: for DistilBERT the token-matched baseline removes \todo{0.057}, more than twice the type-matched \todo{0.024}, so a type-matched ratio would overstate LIME by the same factor. For DistilBERT, deleting a text's most frequent words already achieves \todo{60\%} of the LIME drop (\todo{0.157} against \todo{0.260}), so LIME adds little over a frequency heuristic on that model. Expressed as a share of each prediction's margin, LIME's words account for \todo{0.41--0.75} of the margin beyond random deletion on the classical models and \todo{0.28} on DistilBERT.
 
-\textbf{Stability} separates the models more sharply than accuracy does, and broadly decreases as confidence increases. The two logistic regressions, at the lowest confidence, are almost perfectly reproducible (\todo{0.99 or above}); DistilBERT, at the highest, has a mean cross-seed correlation of \todo{0.79}, with individual seed pairs as low as \todo{$-$0.88}, so two runs on the same text occasionally rank the same words in opposite directions. A saturated decision leaves the local surrogate little gradient to fit.
+\textbf{Stability.} The classical models' top-five words largely persist across seeds (Jaccard \todo{0.55--0.77}); DistilBERT's do not (\todo{0.32}), and individual seed pairs order its shared words in opposite directions (correlation as low as \todo{$-$1.00}). A saturated transformer decision (mean confidence \todo{0.97}) leaves the local surrogate little gradient to fit.
 
 \begin{table}[t]
-\caption{Agreement of LIME with Exactly Computable Attributions over 100 Test Texts. Chance Top-5 Overlap Is \todo{0.087}.}
+\caption{Agreement of LIME with Exact Attributions on 100 Test Texts. Chance Top-5 Overlap Is \todo{0.046}.}
 \label{tab:groundtruth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Occlusion}} & \textbf{Linear} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}
+\textbf{Model} & $\rho$ & $\rho_\cup$ & Top-5 & Rec@5 & $\rho_\cup$ \\
+\midrule
+Log.\ Reg. & \todo{0.85} & \todo{0.80} & \todo{0.69} & \todo{0.91} & \todo{0.83} \\
+Linear SVM & \todo{0.83} & \todo{0.74} & \todo{0.67} & \todo{0.79} & -- \\
+XGBoost & \todo{0.77} & \todo{0.66} & \todo{0.53} & \todo{0.64} & -- \\
+DistilBERT & \todo{0.33} & \todo{0.28} & \todo{0.29} & \todo{0.36} & -- \\
+\midrule
+LR--Content & \todo{0.92} & \todo{0.91} & \todo{0.78} & \todo{0.97} & \todo{0.91} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Agreement with exact attributions.} Table~\ref{tab:groundtruth} compares LIME with occlusion for every model and with the exact linear attribution for logistic regression; $\rho$ is the Spearman correlation on LIME's words, $\rho_\cup$ on the union with the reference's top words. Agreement is high for the linear models and declines with non-linearity: LIME recovers \todo{91\%} of the occlusion top five for Logistic Regression, \todo{64\%} for XGBoost and \todo{36\%} for DistilBERT, whose union correlation is \todo{0.28}. The union measure is consistently lower than the LIME-words measure, showing that LIME misses some words that matter. On the transformer, therefore, LIME's explanations neither agree with the model's own single-word effects nor reproduce themselves across seeds, and should not be presented to a person as the reason for an accusation.
+
+\textbf{Composition.} Between \todo{46\%} and \todo{80\%} of each candidate's explanation weight falls on function words. The content-only ablation raises content share from \todo{44\%} to \todo{100\%} at a cost of \todo{2.0} test accuracy points (\todo{0.908} to \todo{0.888}) and a higher false-accusation rate (\todo{8.0\%} against \todo{6.0\%}), while its explanations agree with occlusion more closely than any candidate's; readability can be bought, at a measurable price.
+
+\section{Limitations}
+\label{sec:limitations}
+The study uses one benchmark. RAID's generations are prompted by a title alone and its human texts come from fixed public sources, so neither matches student writing exactly, and writers whose English is non-native, the group most exposed to false accusation~\cite{b18}, are not represented. The held-out-domain results show that in-domain error rates do not transfer, so the false-accusation rates reported here hold only for the eight domains sampled. Only 3,000 texts were used, to keep fifteen transformer fine-tuning runs and repeated LIME timing within budget. In the re-drawn splits, DistilBERT's explanation and cost criteria and all models' cost criteria were carried over from the main run, and the classical models' explanation criteria were re-measured on only 20 texts, which widens their uncertainty. DistilBERT was evaluated on held-out generators and domains on one fold each. The weights are a single decision-maker's judgement; the robustness checks show that the choice among the classical models depends on how explanation quality is weighted. LIME was run with 1000 perturbation samples throughout, and more samples might stabilise DistilBERT's explanations at further cost. Timings come from a single platform.
+
+\section{Conclusion and Future Work}
+This study asked whether the detector chosen on accuracy remains the right choice once false accusations, cost and explanation faithfulness are measured. On a prompt-paired, formatting-normalised RAID sample it does not, and the most sensitive detector is the clearest example. DistilBERT catches \todo{98\%} of AI texts but falsely accuses \todo{18\%} of human authors, significantly more than every classical model over ten splits, while its accuracy is not significantly better than the linear models'; it is also \todo{80} times slower and its explanations agree poorly with its own behaviour. Multi-criteria selection never chooses it. Under the stated weights, TOPSIS and fuzzy TOPSIS select Logistic Regression; which classical model wins otherwise depends on how much faithful and stable explanations are valued, and on the split. Detectors trained without a domain fail on it, in the worst case accusing most human authors of that domain.
+
+Future work follows from the limitations: corpora of student and non-native writing, where false accusations matter most; zero-shot detectors such as Binoculars~\cite{b23} as further candidates; more perturbation samples or gradient-based attributions for the transformer; and re-measuring every criterion, including cost, on each re-drawn split.
+
+\appendix
+\section{Supplementary Tables}
+
+\begin{table}[h]
+\caption{Test Accuracy / FAR by Domain and by Generator}
+\label{tab:breakdown}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{Log.\ Reg.} & \textbf{Linear SVM} & \textbf{XGBoost} & \textbf{DistilBERT} \\
+\midrule
+Abstracts & \todo{.882/.211} & \todo{.947/.053} & \todo{.855/.105} & \todo{.895/.184} \\
+Books & \todo{.946/.081} & \todo{.905/.135} & \todo{.865/.081} & \todo{.892/.216} \\
+News & \todo{.868/.000} & \todo{.895/.000} & \todo{.816/.000} & \todo{.829/.316} \\
+Poetry & \todo{.974/.053} & \todo{.961/.053} & \todo{.882/.184} & \todo{.921/.158} \\
+Recipes & \todo{.961/.026} & \todo{.974/.000} & \todo{.987/.000} & \todo{1.00/.000} \\
+Reddit & \todo{.811/.000} & \todo{.838/.000} & \todo{.770/.081} & \todo{.905/.162} \\
+Reviews & \todo{.973/.027} & \todo{.946/.081} & \todo{.946/.054} & \todo{.932/.135} \\
+Wikipedia & \todo{.851/.081} & \todo{.865/.054} & \todo{.784/.027} & \todo{.838/.270} \\
+\midrule
+ChatGPT & \todo{.955/.054} & \todo{.973/.036} & \todo{.946/.054} & \todo{.911/.179} \\
+GPT-4 & \todo{.939/.035} & \todo{.912/.053} & \todo{.807/.105} & \todo{.886/.211} \\
+Llama-chat & \todo{.936/.043} & \todo{.947/.021} & \todo{.872/.064} & \todo{.936/.128} \\
+Mistral-chat & \todo{.906/.062} & \todo{.906/.062} & \todo{.844/.104} & \todo{.896/.188} \\
+MPT-chat & \todo{.926/.088} & \todo{.941/.059} & \todo{.912/.059} & \todo{.912/.176} \\
+Cohere-chat & \todo{.802/.086} & \todo{.836/.052} & \todo{.819/.017} & \todo{.879/.190} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{Exact McNemar Tests on the Test Split, Holm-Adjusted}
+\label{tab:mcnemar}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
- & \multicolumn{2}{c}{\textbf{Occlusion}} & \multicolumn{2}{c}{\textbf{Linear}} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-\textbf{Model} & Spearman & Top-5 & Spearman & Top-5 \\
+\textbf{Comparison} & $b$ & $c$ & $p$ & \textbf{Holm $p$} \\
 \midrule
-Logistic Regression & \todo{0.875} & \todo{0.756} & \todo{0.896} & \todo{0.766} \\
-Linear SVM & \todo{0.838} & \todo{0.674} & -- & -- \\
-LR--Content & \todo{0.954} & \todo{0.844} & \todo{0.940} & \todo{0.822} \\
+Log.\ Reg.\ vs.\ Linear SVM & \todo{7} & \todo{12} & \todo{0.36} & \todo{1.0} \\
+Log.\ Reg.\ vs.\ XGBoost & \todo{49} & \todo{22} & \todo{0.0018} & \todo{0.0091} \\
+Log.\ Reg.\ vs.\ DistilBERT & \todo{46} & \todo{42} & \todo{0.75} & \todo{1.0} \\
+Linear SVM vs.\ XGBoost & \todo{45} & \todo{13} & \todo{0.00003} & \todo{0.0002} \\
+Linear SVM vs.\ DistilBERT & \todo{47} & \todo{38} & \todo{0.39} & \todo{1.0} \\
+XGBoost vs.\ DistilBERT & \todo{45} & \todo{68} & \todo{0.038} & \todo{0.15} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Agreement with exact attributions.} Table~\ref{tab:groundtruth} compares LIME with attributions that can be computed exactly. For Logistic Regression, LIME's word ranking correlates at \todo{0.88} with occlusion and \todo{0.90} with the model's own linear attribution, and on average about \todo{four} of its five most important words are the reference's five, against fewer than \todo{one} expected by chance. Agreement is slightly lower for the calibrated Linear SVM, whose probability is a non-linear function of the margin, and highest for the content-only ablation. On the models where it can be checked, LIME reports what the model computes.
-
-\subsubsection{Composition of the Explanations}
-\label{sec:composition}
-The content-share column of Table~\ref{tab:criteria} shows that between \todo{59\%} and \todo{74\%} of every candidate's explanation weight falls on function words such as \textit{the}, \textit{and} and \textit{is}. The agreement results above show that this is not an artifact of LIME: for logistic regression the exact linear attribution, which involves no deletion at all, assigns the same words the same importance. The models genuinely rely on function words. This is consistent with stylometry, where the rates of function words are a classic marker of authorship~\cite{b15}, and with the vocabulary split of Table~\ref{tab:baselines}: content words alone give \todo{0.906} and function words alone \todo{0.902}, against \todo{0.934} on the full vocabulary. The signal is encoded redundantly, and roughly as much of it lies in how an answer is phrased as in what it is about.
-
-Two consequences follow. First, content share does not measure whether an explanation is correct; a function-word explanation can be entirely faithful. It measures whether the explanation is easy for a human reader to act on, and the selection of Linear SVM, which \todo{under crisp TOPSIS} depends on this criterion (Section~\ref{sec:sensitivity}), is \todo{partly} a statement of that preference. Second, because the signal is redundant, readable explanations can be bought. The LR--Content ablation excludes function words at the feature level, which raises content share from \todo{30.0\%} to \todo{99.9\%} at a cost of \todo{2.9} test accuracy points (\todo{0.934} to \todo{0.906}) and a higher false-accusation rate (\todo{9.0\%} against \todo{5.7\%}). The comparison is matched, differing from the baseline only in the exclusion, so these figures isolate the price of the restriction.
-
-\section{Limitations}
-\label{sec:limitations}
-Several limitations qualify these results. The analysis used HC3 alone, which contains text from a single generator, ChatGPT, and does not necessarily reflect other large language models; Schaaff et al.~\cite{b2} report that detector accuracy degrades under exactly this shift. The surface baseline shows that HC3 is separable by formatting artifacts about as well as by vocabulary, so accuracies on it should not be read as evidence that the detectors would work on text without those artifacts. Only a balanced 3,000-answer subset was used, which limits statistical resolution: the accuracy confidence intervals span three to five points and \todo{none of the six pairwise accuracy differences is significant after correction.} DistilBERT observes only the first 256 word-piece tokens while the TF-IDF models observe the entire text, so the comparison is not matched on input budget, and DistilBERT was fine-tuned once per split with a single seed. The repeated-split analysis re-measured accuracy and false accusations but reused the main run's cost and content-share measurements. The weights are a single decision-maker's judgement; the robustness checks bound their influence but do not remove it, and the \todo{crisp TOPSIS} selection depends on the content-share criterion. The register-level phrases examined in an earlier version of this study did not occur in the texts explained here, so no conclusion about them is drawn. Finally, all measurements come from a single platform. Timing ratios, and with them the closeness coefficients, change on other hardware, and a re-run on a different platform moved individual classical-model accuracies by \todo{one to five test texts and changed which pairwise differences pass the Holm correction.}
-
-\section{Conclusion and Future Work}
-This study asked whether the detector chosen on accuracy remains the right choice once false accusations, cost and explanation quality are measured. On HC3 with a question-grouped split it does not. DistilBERT was the most accurate model (\todo{96.3\%} test accuracy, \todo{97.1\%} on average over five further splits) but not significantly more accurate than Linear SVM after Holm correction, and it made the most false accusations of human authors. TOPSIS and Fuzzy TOPSIS, measured on a separate validation split, both selected Linear SVM, and that choice was the most frequent winner across random weightings (\todo{82\%} to \todo{98\%}, depending on normalisation) and re-drawn splits \todo{(three of five under TOPSIS, all five under Fuzzy TOPSIS). It loses first place only if quality receives less than about a quarter of the weight or, under crisp TOPSIS, if explanations made of content words are not valued;} the robust conclusions are that the transformer is not worth its cost here and that a linear model is.
-
-Three findings came from checking the evidence rather than assuming it. A random split had inflated the transformer's lead, through duplicated and same-question answers. The corpus is separable by formatting alone: seven surface features reach \todo{93.9\%} accuracy, through the spacing and line-ending conventions of its two sources. And LIME's explanations agree with exactly computable attributions, so their heavy weight on function words reflects what the models use, consistent with stylometry, rather than a flaw in the explainer.
-
-Future work follows from the limitations: evaluating on corpora with several generators and without source-specific formatting, and on shorter texts; normalising whitespace and punctuation before training, so that formatting cannot carry the label; incorporating faithfulness and stability as decision criteria alongside content share; and fine-tuning the transformer under several seeds per split.
+\begin{table}[h]
+\caption{Reference Baselines on the Test Split (Accuracy / FAR)}
+\label{tab:baselines}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Raw text} & \textbf{Normalised} \\
+\midrule
+Surface: length only & \todo{.582/.357} & \todo{.593/.247} \\
+Surface: formatting only & \todo{.672/.437} & \todo{.632/.430} \\
+Surface: all nine features & \todo{.692/.313} & \todo{.662/.233} \\
+\midrule
+LR, full vocabulary & -- & \todo{.908/.060} \\
+LR, content words only & -- & \todo{.888/.080} \\
+LR, function words only & -- & \todo{.810/.180} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section*{Code Availability}
 The full implementation, including the dataset construction pipeline, model training scripts, TOPSIS and fuzzy TOPSIS evaluation code, the robustness and baseline analyses and the LIME validation, is publicly available at \url{https://github.com/Sejuty/Human-vs-AI-Generated-Text-Classification}.
@@ -516,6 +544,20 @@ The full implementation, including the dataset construction pipeline, model trai
 \bibitem{b15} F. Mosteller and D. L. Wallace, \textit{Inference and Disputed Authorship: The Federalist}. Reading, MA, USA: Addison-Wesley, 1964.
 \bibitem{b16} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \textit{Scandinavian Journal of Statistics}, vol. 6, no. 2, pp. 65--70, 1979.
 \bibitem{b17} R. Lahdelma, J. Hokkanen, and P. Salminen, ``SMAA -- Stochastic multiobjective acceptability analysis,'' \textit{European Journal of Operational Research}, vol. 106, no. 1, pp. 137--143, 1998.
+\bibitem{b18} W. Liang, M. Yuksekgonul, Y. Mao, E. Wu, and J. Zou, ``GPT detectors are biased against non-native English writers,'' \textit{Patterns}, vol. 4, no. 7, Art. no. 100779, 2023.
+\bibitem{b19} L. Dugan \textit{et al.}, ``RAID: A shared benchmark for robust evaluation of machine-generated text detectors,'' in \textit{Proc. 62nd Annu. Meeting Assoc. Computational Linguistics (ACL)}, Bangkok, Thailand, 2024, pp. 12463--12492.
+\bibitem{b20} Y. Wang \textit{et al.}, ``M4: Multi-generator, multi-domain, and multi-lingual black-box machine-generated text detection,'' in \textit{Proc. 18th Conf. European Chapter Assoc. Computational Linguistics (EACL)}, St. Julian's, Malta, 2024, pp. 1369--1407.
+\bibitem{b21} X. He, X. Shen, Z. Chen, M. Backes, and Y. Zhang, ``MGTBench: Benchmarking machine-generated text detection,'' in \textit{Proc. ACM SIGSAC Conf. Computer and Communications Security (CCS)}, Salt Lake City, UT, USA, 2024, pp. 2251--2265.
+\bibitem{b22} G. Bao, Y. Zhao, Z. Teng, L. Yang, and Y. Zhang, ``Fast-DetectGPT: Efficient zero-shot detection of machine-generated text via conditional probability curvature,'' in \textit{Proc. 12th Int. Conf. Learning Representations (ICLR)}, Vienna, Austria, 2024.
+\bibitem{b23} A. Hans \textit{et al.}, ``Spotting LLMs with Binoculars: Zero-shot detection of machine-generated text,'' in \textit{Proc. 41st Int. Conf. Machine Learning (ICML)}, Vienna, Austria, 2024, pp. 17519--17537.
+\bibitem{b24} V. Verma, E. Fleisig, N. Tomlin, and D. Klein, ``Ghostbuster: Detecting text ghostwritten by large language models,'' in \textit{Proc. Conf. North American Chapter Assoc. Computational Linguistics (NAACL)}, Mexico City, Mexico, 2024, pp. 1702--1717.
+\bibitem{b25} D. Alvarez-Melis and T. S. Jaakkola, ``On the robustness of interpretability methods,'' in \textit{Proc. ICML Workshop on Human Interpretability in Machine Learning}, Stockholm, Sweden, 2018, arXiv:1806.08049.
+\bibitem{b26} D. Garreau and U. von Luxburg, ``Explaining the explainer: A first theoretical analysis of LIME,'' in \textit{Proc. 23rd Int. Conf. Artificial Intelligence and Statistics (AISTATS)}, 2020, pp. 1287--1296.
+\bibitem{b27} J. DeYoung \textit{et al.}, ``ERASER: A benchmark to evaluate rationalized NLP models,'' in \textit{Proc. 58th Annu. Meeting Assoc. Computational Linguistics (ACL)}, 2020, pp. 4443--4458.
+\bibitem{b28} S. Hooker, D. Erhan, P.-J. Kindermans, and B. Kim, ``A benchmark for interpretability methods in deep neural networks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 32, 2019.
+\bibitem{b29} M. S. Garc\'{\i}a-Cascales and M. T. Lamata, ``On rank reversal and TOPSIS method,'' \textit{Mathematical and Computer Modelling}, vol. 56, no. 5--6, pp. 123--132, 2012.
+\bibitem{b30} Y. Peng, G. Wang, G. Kou, and Y. Shi, ``An empirical study of classification algorithm evaluation for financial risk prediction,'' \textit{Applied Soft Computing}, vol. 11, no. 2, pp. 2906--2915, 2011.
+\bibitem{b31} C. Nadeau and Y. Bengio, ``Inference for the generalization error,'' \textit{Machine Learning}, vol. 52, no. 3, pp. 239--281, 2003.
 \end{thebibliography}
 
 \end{document}

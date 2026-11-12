@@ -1,109 +1,282 @@
 {
-  "selected": "LinearSVM",
+  "selected": "LogisticRegression",
   "selected_by": "TOPSIS closeness coefficient",
-  "selection_note": "TOPSIS is used to make the final choice because it works from the raw measurements and can separate models the linguistic scale rates identically.",
   "importance": {
-    "accuracy": "very high",
-    "false_accusation_rate": "high",
+    "sensitivity": "high",
+    "false_accusation_rate": "very high",
     "latency_ms": "medium",
     "size_mb": "low",
     "lime_seconds": "medium",
-    "content_share": "high"
+    "faithfulness": "high",
+    "stability": "medium"
   },
   "crisp_weights": {
-    "accuracy": 0.2358490566037736,
-    "false_accusation_rate": 0.1981132075471698,
-    "latency_ms": 0.14150943396226415,
-    "size_mb": 0.08490566037735849,
-    "lime_seconds": 0.14150943396226415,
-    "content_share": 0.1981132075471698
+    "sensitivity": 0.17355371900826444,
+    "false_accusation_rate": 0.2066115702479339,
+    "latency_ms": 0.12396694214876032,
+    "size_mb": 0.0743801652892562,
+    "lime_seconds": 0.12396694214876032,
+    "faithfulness": 0.17355371900826444,
+    "stability": 0.12396694214876032
   },
+  "stated_quality_weight": 0.6776859504132231,
   "topsis_ranking": [
-    "LinearSVM",
     "LogisticRegression",
+    "LinearSVM",
     "XGBoost",
     "DistilBERT"
   ],
   "fuzzy_ranking": [
-    "LinearSVM",
     "LogisticRegression",
     "XGBoost",
+    "LinearSVM",
+    "DistilBERT"
+  ],
+  "fuzzy_chen_ranking": [
+    "LogisticRegression",
+    "XGBoost",
+    "LinearSVM",
     "DistilBERT"
   ],
   "topsis_closeness": {
-    "LogisticRegression": 0.8640882730311323,
-    "LinearSVM": 0.9433630529935215,
-    "XGBoost": 0.8290986928653167,
-    "DistilBERT": 0.169619592785515
+    "LogisticRegression": 0.8598463327237958,
+    "LinearSVM": 0.8235077730968432,
+    "XGBoost": 0.753148802736383,
+    "DistilBERT": 0.08013604282207636
   },
   "fuzzy_closeness": {
-    "LogisticRegression": 0.6456982855498024,
-    "LinearSVM": 0.9039217720740236,
-    "XGBoost": 0.6159730578673931,
-    "DistilBERT": 0.3543017144501976
+    "LogisticRegression": 0.8763360918707346,
+    "LinearSVM": 0.6132815522321107,
+    "XGBoost": 0.7508666826104547,
+    "DistilBERT": 0.060637197696012876
+  },
+  "fuzzy_chen_closeness": {
+    "LogisticRegression": 0.5669625928699373,
+    "LinearSVM": 0.48213248745000487,
+    "XGBoost": 0.5266798046501282,
+    "DistilBERT": 0.29491422626978203
   },
   "fuzzy_ties": [],
-  "rankings_agree": true,
+  "rankings_agree": false,
+  "weight_invariance": {
+    "uniform": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "linguistic": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "quality-led": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    }
+  },
+  "leave_one_criterion_out": {
+    "sensitivity": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "false_accusation_rate": {
+      "topsis": [
+        "XGBoost",
+        "LogisticRegression",
+        "LinearSVM",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "latency_ms": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "size_mb": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "lime_seconds": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "faithfulness": {
+      "topsis": [
+        "LinearSVM",
+        "LogisticRegression",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    "stability": {
+      "topsis": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    }
+  },
+  "content_share_variant": {
+    "topsis": [
+      "LinearSVM",
+      "LogisticRegression",
+      "XGBoost",
+      "DistilBERT"
+    ],
+    "fuzzy": [
+      "LogisticRegression",
+      "LinearSVM",
+      "XGBoost",
+      "DistilBERT"
+    ]
+  },
+  "without_explanation_criteria": {
+    "topsis": [
+      "LinearSVM",
+      "LogisticRegression",
+      "XGBoost",
+      "DistilBERT"
+    ],
+    "fuzzy": [
+      "LogisticRegression",
+      "LinearSVM",
+      "XGBoost",
+      "DistilBERT"
+    ]
+  },
+  "closeness_with_ablation": {
+    "LogisticRegression": 0.8727265921095861,
+    "LinearSVM": 0.8410841428165103,
+    "XGBoost": 0.7618697649979915,
+    "DistilBERT": 0.07477456283824048,
+    "LogisticRegression-Content": 0.8477281877088635
+  },
   "pareto_front": [
     "LogisticRegression",
     "LinearSVM",
     "XGBoost",
     "DistilBERT"
   ],
-  "ranking_without_content_share": {
-    "topsis": [
-      "XGBoost",
-      "LinearSVM",
-      "LogisticRegression",
-      "DistilBERT"
-    ],
-    "fuzzy": [
-      "LinearSVM",
-      "LogisticRegression",
-      "XGBoost",
-      "DistilBERT"
-    ]
-  },
   "ranking_by_normalisation": {
     "vector": [
-      "LinearSVM",
       "LogisticRegression",
+      "LinearSVM",
       "XGBoost",
       "DistilBERT"
     ],
     "minmax": [
-      "LinearSVM",
       "LogisticRegression",
-      "DistilBERT",
-      "XGBoost"
+      "LinearSVM",
+      "XGBoost",
+      "DistilBERT"
     ]
   },
   "first_place_share_random_weights": {
     "vector": {
-      "LogisticRegression": 0.1333,
-      "LinearSVM": 0.8216,
-      "XGBoost": 0.0444,
-      "DistilBERT": 0.0007
+      "LogisticRegression": 0.526,
+      "LinearSVM": 0.1738,
+      "XGBoost": 0.3001,
+      "DistilBERT": 0.0001
     },
     "minmax": {
-      "LogisticRegression": 0.0018,
-      "LinearSVM": 0.9814,
-      "XGBoost": 0.0017,
-      "DistilBERT": 0.0151
+      "LogisticRegression": 0.4536,
+      "LinearSVM": 0.3049,
+      "XGBoost": 0.2116,
+      "DistilBERT": 0.0299
     }
   },
   "sensitivity_winner_changes": [
     {
-      "method": "TOPSIS",
-      "quality_weight": 0.255,
-      "from": "LogisticRegression",
-      "to": "LinearSVM"
-    },
-    {
       "method": "Fuzzy TOPSIS",
-      "quality_weight": 0.315,
+      "quality_weight": 0.905,
       "from": "LogisticRegression",
-      "to": "LinearSVM"
+      "to": "XGBoost"
     }
   ]
 }

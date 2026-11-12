@@ -2,55 +2,55 @@
   {
     "a": "LogisticRegression",
     "b": "LinearSVM",
-    "b_count": 4,
+    "b_count": 7,
     "c_count": 12,
-    "p": 0.076812744140625,
-    "holm_threshold": 0.0125,
+    "p": 0.359283447265625,
+    "p_holm": 1.0,
     "significant_holm": false
   },
   {
     "a": "LogisticRegression",
     "b": "XGBoost",
-    "b_count": 22,
-    "c_count": 19,
-    "p": 0.755228657504631,
-    "holm_threshold": 0.05,
-    "significant_holm": false
+    "b_count": 49,
+    "c_count": 22,
+    "p": 0.0018204049356112858,
+    "p_holm": 0.009102024678056429,
+    "significant_holm": true
   },
   {
     "a": "LogisticRegression",
     "b": "DistilBERT",
-    "b_count": 16,
-    "c_count": 33,
-    "p": 0.021294114141387155,
-    "holm_threshold": 0.01,
+    "b_count": 46,
+    "c_count": 42,
+    "p": 0.7493290032022804,
+    "p_holm": 1.0,
     "significant_holm": false
   },
   {
     "a": "LinearSVM",
     "b": "XGBoost",
-    "b_count": 24,
+    "b_count": 45,
     "c_count": 13,
-    "p": 0.09887174959294498,
-    "holm_threshold": 0.016666666666666666,
-    "significant_holm": false
+    "p": 3.011590962911926e-05,
+    "p_holm": 0.00018069545777471557,
+    "significant_holm": true
   },
   {
     "a": "LinearSVM",
     "b": "DistilBERT",
-    "b_count": 15,
-    "c_count": 24,
-    "p": 0.19959086691960698,
-    "holm_threshold": 0.025,
+    "b_count": 47,
+    "c_count": 38,
+    "p": 0.3856694201192796,
+    "p_holm": 1.0,
     "significant_holm": false
   },
   {
     "a": "XGBoost",
     "b": "DistilBERT",
-    "b_count": 17,
-    "c_count": 37,
-    "p": 0.009073340339587174,
-    "holm_threshold": 0.008333333333333333,
+    "b_count": 45,
+    "c_count": 68,
+    "p": 0.03801864558279637,
+    "p_holm": 0.15207458233118548,
     "significant_holm": false
   }
 ]

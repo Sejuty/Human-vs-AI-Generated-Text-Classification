@@ -6,64 +6,61 @@ predictions with LIME.
 
 CSE710 — Advanced Artificial Intelligence.
 
-**Result** (question-grouped split, Apple M4 run of 2026-11-07). Four models
-are trained on the HC3 corpus and ranked on six criteria measured on a
-validation split. A fine-tuned DistilBERT is the most accurate on the test
-split at 0.963, against 0.948 for LinearSVM, but the difference is not
-significant after Holm correction. It also makes the most false accusations of
-human authors (7.2%) and costs 66× the latency, 285× the storage and 161× the
-explanation time of the cheapest candidate. TOPSIS and fuzzy TOPSIS both select
-LinearSVM, which wins 82% of 10,000 random weightings. LIME explanations are
-checked against random and frequent-word deletion baselines and against
-exactly computable attributions.
-
-Explanation quality is itself one of the six criteria: `content_share` measures
-how much of an explanation is carried by content words rather than `the` and
-`and`. A fifth model trained without function words prices that tradeoff: it
-costs 2.9 test accuracy points and takes content share from 30.0% to 99.9%.
+**Result** (RAID, prompt-paired and formatting-normalised; Apple M4 run of
+2026-11-07). Four detectors are trained on 1500 human/AI pairs from six chat
+generators and eight domains, and ranked on seven criteria measured on a
+validation split. DistilBERT catches 98% of AI texts but falsely accuses 18% of
+human authors (classical models 5-7%), significantly worse over ten re-drawn
+splits, while its accuracy is not significantly better. TOPSIS and fuzzy TOPSIS
+select Logistic Regression and never DistilBERT; across splits crisp TOPSIS
+divides first place between Logistic Regression and XGBoost, depending on how
+explanation faithfulness and stability are weighted. LIME agrees with exact
+occlusion attributions on the linear models but not on DistilBERT. Detectors
+trained without a domain fail on it.
 
 Full write-up: the paper, [`conference_101719.tex`](conference_101719.tex).
-[`docs/REPORT.md`](docs/REPORT.md) is the earlier course report, written for
-the random 80/20 split; its numbers are superseded.
+[`docs/REPORT.md`](docs/REPORT.md) is the earlier course report on HC3; its
+numbers are superseded. The previous HC3 runs are archived in `runs/`.
 Per-file reference: [`docs/FILES.md`](docs/FILES.md).
 
 ## Layout
 
 ```
-  data/dataset.csv  (raw archive, HC3)
+  RAID train split, no attacks (data/raw/, ~800 MB, downloaded once)
           |
           v
-  data_prep.py  --from-dataset      strips URL_n placeholders
-          |
+  data_prep.py      one human text + one generation per source document,
+          |         6 chat generators x 8 domains, normalised, 200 words
           v
-  data/train.csv (~1920)  data/val.csv (~480)  data/test.csv (600), grouped by question
-          |
+  data/dataset.csv (raw sample)  ->  train.csv (1920)  val.csv (480)  test.csv (600)
+          |                          grouped by source document
           +---------------+------------------+------------------+
           v               v                  v                  v
       train.py     train_candidates.py                  train_advanced.py
-      LogReg       LinearSVM, XGBoost,                   DistilBERT
+      LogReg       LinearSVM, XGBoost,                   DistilBERT (3 seeds)
                    LogReg-Content (ablation)
           |               |                  |                  |
           +---------------+------------------+------------------+
                           v
-                   benchmark.py        6 criteria x 5 models
+                   benchmark.py        7 criteria x 5 models (validation split)
                           v
                 results/decision_matrix.json
                           v
-                  select_model.py      TOPSIS + fuzzy TOPSIS
+                  select_model.py      TOPSIS + fuzzy TOPSIS + robustness
                           v            (ablations excluded)
-                 models/selected.json  ->  LinearSVM
+                 models/selected.json
                           |
-          +---------------+------------------+
-          v                                  v
-   explain.py                         validate_lime.py
-   LIME on the selected model         faithfulness, stability
+          +---------------+------------------+------------------+
+          v               v                  v                  v
+   validate_lime.py  lime_ground_truth.py  repeated_splits.py  generalisation.py
+   deletion tests,   LIME vs occlusion     10 splits,          held-out generator
+   stability         and linear attrib.    corrected t-tests   and domain
 ```
 
 ```
 .
 ├── src/            all Python modules — see docs/FILES.md
-├── data/           dataset.csv, train.csv, test.csv
+├── data/           dataset.csv, train/val/test.csv (raw/ holds the RAID download)
 ├── models/         trained models + selected.json
 ├── results/        decision_matrix.json, lime_validation.json
 ├── docs/           REPORT.md, FILES.md, figures/
@@ -94,25 +91,29 @@ brew install libomp          # macOS; on most Linux distributions it is already 
 Each step depends on the ones before it.
 
 ```bash
-python src/data_prep.py --from-dataset   # question-grouped train/val/test from dataset.csv
-# first run adds question_id to dataset.csv by matching rows against HC3 (one download)
-# omit the flag to re-download HC3 (~1 min); the flag keeps the split identical
+python src/data_prep.py --from-dataset   # rebuild the splits from data/dataset.csv
+# omit the flag to re-sample from RAID (downloads ~800 MB once into data/raw/)
 
 python src/train.py             # baseline                   (seconds)
-python src/train_candidates.py  # SVM, XGBoost, Content      (~1 min)
-python src/train_advanced.py    # DistilBERT                 (~7 min on Apple M4)
+python src/train_candidates.py  # SVM, XGBoost, Content      (seconds)
+python src/train_advanced.py    # DistilBERT, 3 seeds        (~20 min on Apple M4)
 
-python src/benchmark.py         # six criteria on val + test scores, McNemar/Holm  (~20 min on M4)
-python src/select_model.py      # rank; Pareto front, normalisation, random weights (seconds)
-python src/validate_lime.py     # deletion test vs random/frequent words, stability (~20 min on M4)
-python src/make_figures.py      # report charts              (seconds)
+python src/benchmark.py         # 7 criteria on val, test scores, McNemar/Holm     (~45 min on M4)
+python src/select_model.py      # rank and stress-test the ranking                 (seconds)
+python src/validate_lime.py     # deletion tests, stability on test texts          (~40 min on M4)
+python src/make_figures.py      # paper charts               (seconds)
 
-python src/surface_baseline.py  # formatting/length-only baseline                  (seconds)
+python src/surface_baseline.py  # formatting/length-only baseline, raw vs normalised (seconds)
 python src/vocab_split.py       # LR on content words only / function words only   (seconds)
-python src/lime_ground_truth.py # LIME vs exact occlusion and linear attributions  (~2 min)
-python src/repeated_splits.py   # 5 more grouped splits, all models retrained      (~40 min on M4)
-python src/paper_numbers.py     # prints every red number in the paper, in order    (~1 min)
+python src/lime_ground_truth.py # LIME vs exact occlusion and linear attributions  (~3 min)
+python src/repeated_splits.py   # 10 more grouped splits, corrected t-tests        (~70 min on M4)
+python src/generalisation.py    # held-out generators and domains                  (~15 min on M4)
+python src/paper_numbers.py     # prints every number the paper reports            (seconds)
 
+QUICK=1 python src/benchmark.py # smoke-test mode: no DistilBERT, small samples
+```
+
+```bash
 python src/explain.py "some text"        # explain one passage
 python src/explain.py --html             # ...and write the HTML report
 python src/explain.py data/sample_text.txt --model content
