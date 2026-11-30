@@ -51,6 +51,8 @@ Run these in the order above (README "Running it").
 | `lime_ground_truth.py` | LIME vs exact occlusion for every model and exact linear attribution for logistic regression. |
 | `repeated_splits.py` | Retrains every candidate on ten more grouped splits; corrected resampled t-tests (Holm); how often each model is selected. |
 | `generalisation.py` | Leave-one-generator-out and leave-one-domain-out tests. |
+| `fixed_far.py` | Fits each model's threshold to a 1% or 5% false-accusation rate on validation human texts, reports test sensitivity and FAR at it (McNemar on AI texts, Holm), AUROC, and TOPSIS re-run at the 5% threshold; saves all probabilities. |
+| `recalibration.py` | On each held-out domain, compares the FAR at the 0.5 threshold, at a threshold fitted in-domain, and at thresholds fitted on k = 5–50 human texts of the new domain, against the best reachable (AUROC, oracle sensitivity). |
 | `paper_numbers.py` | Prints every number the paper reports, grouped by table, from the JSON outputs. |
 
 ## Entry points

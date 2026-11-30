@@ -108,6 +108,8 @@ python src/vocab_split.py       # LR on content words only / function words only
 python src/lime_ground_truth.py # LIME vs exact occlusion and linear attributions  (~3 min)
 python src/repeated_splits.py   # 10 more grouped splits, corrected t-tests        (~70 min on M4)
 python src/generalisation.py    # held-out generators and domains                  (~15 min on M4)
+python src/fixed_far.py         # sensitivity at a fixed 1%/5% false-accusation rate (~2 min on M4)
+python src/recalibration.py     # held-out-domain FAR: default vs in-domain vs k-shot thresholds (~25 min on M4)
 python src/paper_numbers.py     # prints every number the paper reports            (seconds)
 
 QUICK=1 python src/benchmark.py # smoke-test mode: no DistilBERT, small samples

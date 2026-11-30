@@ -181,6 +181,30 @@ def main():
         for n, r in gt.items():
             print(n, {k: round(v, 3) for k, v in r.items() if k != "n_texts"})
 
+    head("Table: matched false-accusation rate (thresholds fitted on validation human texts)")
+    ff = load(RESULTS_DIR / "fixed_far.json")
+    if ff:
+        for n, e in ff["models"].items():
+            cells = "  ".join(
+                f"{t:.0%}: thr {e[f'far_{t}']['threshold']:.4f} sens {fmt_ci([e[f'far_{t}']['test']['intervals']['sensitivity'][i] for i in range(3)])} "
+                f"FAR {e[f'far_{t}']['test']['false_accusation_rate']:.3f}"
+                for t in ff["targets"])
+            print(f"{n:28s} AUROC {e['auroc_test']:.3f}  {cells}")
+        for t, rows in ff["mcnemar_sensitivity"].items():
+            print(f"  McNemar on AI texts at {float(t):.0%}: " + "; ".join(
+                f"{r['a']} vs {r['b']} Holm p={r['p_holm']:.2g}" for r in rows))
+        print("TOPSIS at matched FAR:", {k: round(v, 3) for k, v in ff["topsis_at_far"].items()})
+        print("Fuzzy at matched FAR:", {k: round(v, 3) for k, v in ff["fuzzy_at_far"].items()})
+
+    head("Table: held-out-domain recalibration (target FAR 5%)")
+    rc = load(RESULTS_DIR / "recalibration.json")
+    if rc:
+        for domain, fold in rc["folds"].items():
+            for n, r in fold.items():
+                ks = "  ".join(f"{k}-shot {v['far_mean']:.3f}/{v['sens_mean']:.3f}" for k, v in r["k_shot"].items())
+                print(f"{domain:10s} {n:20s} AUROC {r['auroc']:.3f}  FAR@0.5 {r['default']['false_accusation_rate']:.3f}  "
+                      f"in-domain {r['in_domain']['false_accusation_rate']:.3f}  {ks}  best sens {r['oracle_sensitivity']:.3f}")
+
     head("Table: generalisation (held-out generator / domain)")
     gen = load(GENERALISATION)
     if gen:

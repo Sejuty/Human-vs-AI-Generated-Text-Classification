@@ -97,6 +97,8 @@ python src/validate_lime.py              # ~30-40 min, mostly DistilBERT; output
 python src/make_figures.py
 python src/surface_baseline.py && python src/vocab_split.py && python src/lime_ground_truth.py
 python src/repeated_splits.py            # ~35-45 min: retrains DistilBERT on 5 splits
+python src/fixed_far.py                 # ~2 min: sensitivity at a fixed 1%/5% FAR
+python src/recalibration.py             # ~25 min: held-out-domain thresholds (2 DistilBERT fine-tunes)
 python src/paper_numbers.py > m4_numbers.txt   # every red number in paper order
 ```
 
