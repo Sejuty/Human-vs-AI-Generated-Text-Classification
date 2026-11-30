@@ -196,6 +196,23 @@ def main():
         print("TOPSIS at matched FAR:", {k: round(v, 3) for k, v in ff["topsis_at_far"].items()})
         print("Fuzzy at matched FAR:", {k: round(v, 3) for k, v in ff["fuzzy_at_far"].items()})
 
+    head("SMAA-2 rank acceptability (first, second, third, fourth) and method agreement")
+    sm = load(RESULTS_DIR / "smaa.json")
+    if sm:
+        for scenario, s in sm["scenarios"].items():
+            print(f"{scenario}: " + "; ".join(
+                f"{n} " + "/".join(f"{100 * v:.1f}" for v in b) for n, b in s["rank_acceptability"].items()))
+            if "confidence_factor" in s:
+                print("  confidence factors:", {n: round(v, 3) for n, v in s["confidence_factor"].items()})
+                print("  central weights:", {n: {c: round(v, 2) for c, v in w.items()} if w else None
+                                             for n, w in s["central_weights"].items()})
+    ma = load(RESULTS_DIR / "method_agreement.json")
+    if ma:
+        for r in ma["rankings"]:
+            print(f"  {r['weights']:8s} {r['method']:13s} tau {r['kendall_tau']:+.2f}  {' > '.join(r['ranking'])}")
+        for k, w in ma["weights"].items():
+            print(f"  weights {k}: " + ", ".join(f"{c} {v:.3f}" for c, v in w.items()))
+
     head("Table: held-out-domain recalibration (target FAR 5%)")
     rc = load(RESULTS_DIR / "recalibration.json")
     if rc:

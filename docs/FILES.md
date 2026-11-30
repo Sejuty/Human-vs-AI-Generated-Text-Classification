@@ -53,6 +53,8 @@ Run these in the order above (README "Running it").
 | `generalisation.py` | Leave-one-generator-out and leave-one-domain-out tests. |
 | `fixed_far.py` | Fits each model's threshold to a 1% or 5% false-accusation rate on validation human texts, reports test sensitivity and FAR at it (McNemar on AI texts, Holm), AUROC, and TOPSIS re-run at the 5% threshold; saves all probabilities. |
 | `recalibration.py` | On each held-out domain, compares the FAR at the 0.5 threshold, at a threshold fitted in-domain, and at thresholds fitted on k = 5–50 human texts of the new domain, against the best reachable (AUROC, oracle sensitivity). |
+| `smaa.py` | SMAA-2 with TOPSIS: draws every measurement from its interval and the weights fixed, from their TFNs, or from a flat Dirichlet; reports rank acceptabilities, central weights and confidence factors. |
+| `method_agreement.py` | Ranks the candidates with TOPSIS, VIKOR, PROMETHEE II and a weighted Borda count under the stated, entropy and CRITIC weights; Kendall's tau against TOPSIS. |
 | `paper_numbers.py` | Prints every number the paper reports, grouped by table, from the JSON outputs. |
 
 ## Entry points

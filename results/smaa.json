@@ -1,0 +1,140 @@
+{
+ "n": 10000,
+ "criteria": [
+  "sensitivity",
+  "false_accusation_rate",
+  "latency_ms",
+  "size_mb",
+  "lime_seconds",
+  "faithfulness",
+  "stability"
+ ],
+ "candidates": [
+  "LogisticRegression",
+  "LinearSVM",
+  "XGBoost",
+  "DistilBERT"
+ ],
+ "scenarios": {
+  "stated": {
+   "rank_acceptability": {
+    "LogisticRegression": [
+     0.8527,
+     0.1456,
+     0.0017,
+     0.0
+    ],
+    "LinearSVM": [
+     0.1405,
+     0.7989,
+     0.0606,
+     0.0
+    ],
+    "XGBoost": [
+     0.0068,
+     0.0555,
+     0.9377,
+     0.0
+    ],
+    "DistilBERT": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "judgement": {
+   "rank_acceptability": {
+    "LogisticRegression": [
+     0.8409,
+     0.157,
+     0.0021,
+     0.0
+    ],
+    "LinearSVM": [
+     0.1491,
+     0.7693,
+     0.0816,
+     0.0
+    ],
+    "XGBoost": [
+     0.01,
+     0.0737,
+     0.9163,
+     0.0
+    ],
+    "DistilBERT": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "uninformed": {
+   "rank_acceptability": {
+    "LogisticRegression": [
+     0.4897,
+     0.5066,
+     0.0037,
+     0.0
+    ],
+    "LinearSVM": [
+     0.1977,
+     0.3331,
+     0.4692,
+     0.0
+    ],
+    "XGBoost": [
+     0.3126,
+     0.1603,
+     0.5269,
+     0.0002
+    ],
+    "DistilBERT": [
+     0.0,
+     0.0,
+     0.0002,
+     0.9998
+    ]
+   },
+   "central_weights": {
+    "LogisticRegression": {
+     "sensitivity": 0.1469547087354587,
+     "false_accusation_rate": 0.15134037309070308,
+     "latency_ms": 0.1540992301940473,
+     "size_mb": 0.1462039766067539,
+     "lime_seconds": 0.14481086438472765,
+     "faithfulness": 0.10103259292661726,
+     "stability": 0.15555825406169208
+    },
+    "LinearSVM": {
+     "sensitivity": 0.19267817393369566,
+     "false_accusation_rate": 0.24622043848649752,
+     "latency_ms": 0.12507082730913333,
+     "size_mb": 0.1426168690700562,
+     "lime_seconds": 0.14285314730151666,
+     "faithfulness": 0.0643075451484924,
+     "stability": 0.08625299875060906
+    },
+    "XGBoost": {
+     "sensitivity": 0.10993555725663828,
+     "false_accusation_rate": 0.06061352791742331,
+     "latency_ms": 0.1374941280960936,
+     "size_mb": 0.13744969884789576,
+     "lime_seconds": 0.14154918622320561,
+     "faithfulness": 0.2593609887948426,
+     "stability": 0.15359691286390129
+    },
+    "DistilBERT": null
+   },
+   "confidence_factor": {
+    "LogisticRegression": 0.8923,
+    "LinearSVM": 0.5967,
+    "XGBoost": 0.9996,
+    "DistilBERT": 0.0
+   }
+  }
+ }
+}

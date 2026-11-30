@@ -110,6 +110,8 @@ python src/repeated_splits.py   # 10 more grouped splits, corrected t-tests     
 python src/generalisation.py    # held-out generators and domains                  (~15 min on M4)
 python src/fixed_far.py         # sensitivity at a fixed 1%/5% false-accusation rate (~2 min on M4)
 python src/recalibration.py     # held-out-domain FAR: default vs in-domain vs k-shot thresholds (~25 min on M4)
+python src/smaa.py              # SMAA-2: rank acceptability under uncertain measurements and weights (seconds)
+python src/method_agreement.py  # VIKOR, PROMETHEE II, Borda x stated/entropy/CRITIC weights vs TOPSIS (seconds)
 python src/paper_numbers.py     # prints every number the paper reports            (seconds)
 
 QUICK=1 python src/benchmark.py # smoke-test mode: no DistilBERT, small samples

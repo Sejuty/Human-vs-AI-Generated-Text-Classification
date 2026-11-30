@@ -99,6 +99,7 @@ python src/surface_baseline.py && python src/vocab_split.py && python src/lime_g
 python src/repeated_splits.py            # ~35-45 min: retrains DistilBERT on 5 splits
 python src/fixed_far.py                 # ~2 min: sensitivity at a fixed 1%/5% FAR
 python src/recalibration.py             # ~25 min: held-out-domain thresholds (2 DistilBERT fine-tunes)
+python src/smaa.py && python src/method_agreement.py   # seconds
 python src/paper_numbers.py > m4_numbers.txt   # every red number in paper order
 ```
 

@@ -1,0 +1,246 @@
+{
+ "criteria": [
+  "sensitivity",
+  "false_accusation_rate",
+  "latency_ms",
+  "size_mb",
+  "lime_seconds",
+  "faithfulness",
+  "stability"
+ ],
+ "weights": {
+  "stated": {
+   "sensitivity": 0.17355371900826444,
+   "false_accusation_rate": 0.2066115702479339,
+   "latency_ms": 0.12396694214876032,
+   "size_mb": 0.0743801652892562,
+   "lime_seconds": 0.12396694214876032,
+   "faithfulness": 0.17355371900826444,
+   "stability": 0.12396694214876032
+  },
+  "entropy": {
+   "sensitivity": 0.0009385443916748016,
+   "false_accusation_rate": 0.030411618901011572,
+   "latency_ms": 0.27128811931448304,
+   "size_mb": 0.3356753410370936,
+   "lime_seconds": 0.33607357127253096,
+   "faithfulness": 0.016003665218912836,
+   "stability": 0.00960913986429325
+  },
+  "CRITIC": {
+   "sensitivity": 0.3839859490883694,
+   "false_accusation_rate": 0.11350382525384224,
+   "latency_ms": 0.0949418055284365,
+   "size_mb": 0.09626021901394174,
+   "lime_seconds": 0.09639091014623029,
+   "faithfulness": 0.11636326106314684,
+   "stability": 0.09855402990603306
+  }
+ },
+ "rankings": [
+  {
+   "weights": "stated",
+   "method": "TOPSIS",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 0.8598463327237958,
+    "LinearSVM": 0.8235077730968432,
+    "XGBoost": 0.753148802736383,
+    "DistilBERT": 0.08013604282207636
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "stated",
+   "method": "VIKOR",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": -0.00019640292516706788,
+    "LinearSVM": -0.016940601176689753,
+    "XGBoost": -0.4219510332268567,
+    "DistilBERT": -1.0
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "stated",
+   "method": "PROMETHEE II",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 0.24630163323409016,
+    "LinearSVM": 0.21810834888369932,
+    "XGBoost": 0.12141010383435587,
+    "DistilBERT": -0.5858200859521453
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "stated",
+   "method": "Borda",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 2.1487603305785123,
+    "LinearSVM": 1.7107438016528926,
+    "XGBoost": 1.6198347107438016,
+    "DistilBERT": 0.5206611570247933
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "entropy",
+   "method": "TOPSIS",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 0.9935457503779308,
+    "LinearSVM": 0.9826276357591651,
+    "XGBoost": 0.981390316077882,
+    "DistilBERT": 0.00020559196587281194
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "entropy",
+   "method": "VIKOR",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": -0.0,
+    "LinearSVM": -0.009685641755293808,
+    "XGBoost": -0.02292845507533304,
+    "DistilBERT": -1.0
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "entropy",
+   "method": "PROMETHEE II",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 0.33653288913544044,
+    "LinearSVM": 0.3220049408080054,
+    "XGBoost": 0.3218958122747039,
+    "DistilBERT": -0.9804336422181498
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "entropy",
+   "method": "Borda",
+   "ranking": [
+    "LogisticRegression",
+    "XGBoost",
+    "LinearSVM",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 2.9420984872324327,
+    "LinearSVM": 1.397835353466229,
+    "XGBoost": 1.657250526126314,
+    "DistilBERT": 0.002815633175024405
+   },
+   "kendall_tau": 0.6666666666666669
+  },
+  {
+   "weights": "CRITIC",
+   "method": "TOPSIS",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 0.8399830354031969,
+    "LinearSVM": 0.8248093866055299,
+    "XGBoost": 0.7514812575947712,
+    "DistilBERT": 0.19685202732163398
+   },
+   "kendall_tau": 1.0
+  },
+  {
+   "weights": "CRITIC",
+   "method": "VIKOR",
+   "ranking": [
+    "LinearSVM",
+    "LogisticRegression",
+    "DistilBERT",
+    "XGBoost"
+   ],
+   "scores": {
+    "LogisticRegression": -0.20478359635749518,
+    "LinearSVM": -0.10613239344284822,
+    "XGBoost": -0.7580673859983105,
+    "DistilBERT": -0.5
+   },
+   "kendall_tau": 0.3333333333333334
+  },
+  {
+   "weights": "CRITIC",
+   "method": "PROMETHEE II",
+   "ranking": [
+    "LinearSVM",
+    "LogisticRegression",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 0.16199245521850972,
+    "LinearSVM": 0.17490177052745368,
+    "XGBoost": -0.058869396683231545,
+    "DistilBERT": -0.27802482906273185
+   },
+   "kendall_tau": 0.6666666666666669
+  },
+  {
+   "weights": "CRITIC",
+   "method": "Borda",
+   "ranking": [
+    "LogisticRegression",
+    "LinearSVM",
+    "XGBoost",
+    "DistilBERT"
+   ],
+   "scores": {
+    "LogisticRegression": 1.9036069856002393,
+    "LinearSVM": 1.7073845097422842,
+    "XGBoost": 1.2370506573923685,
+    "DistilBERT": 1.1519578472651082
+   },
+   "kendall_tau": 1.0
+  }
+ ]
+}

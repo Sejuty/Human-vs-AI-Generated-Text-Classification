@@ -7,7 +7,7 @@ This guide covers `conference_101719.tex`. It is based on a literature review do
 - the *Critical Reading* sheet;
 - the *Ideas & Gaps* sheet.
 
-**Status (2026-12-01):** all **Must** items in §2 are now applied to the `.tex`, and 12 of the references in §4 are added as b32–b43 (see the key map in §4). Ideas #1 (matched false-accusation rate, `src/fixed_far.py`) and #2 (held-out-domain recalibration, `src/recalibration.py`) are done and in the paper; Tufts et al. is cited as b44. Idea #1 changed a headline claim: DistilBERT's 18% FAR is a property of the 0.5 threshold, and at a matched 5% FAR it is the most sensitive detector. The other **Should** items and ideas are still open.
+**Status (2026-12-01):** all **Must** items in §2 are now applied to the `.tex`, and 12 of the references in §4 are added as b32–b43 (see the key map in §4). Ideas #1 (matched false-accusation rate, `src/fixed_far.py`) and #2 (held-out-domain recalibration, `src/recalibration.py`) are done and in the paper; Tufts et al. is cited as b44. Idea #1 changed a headline claim: DistilBERT's 18% FAR is a property of the 0.5 threshold, and at a matched 5% FAR it is the most sensitive detector. Ideas #4 (method agreement, `src/method_agreement.py`) and #5 (SMAA-2, `src/smaa.py`) are also done and in the paper, with VIKOR, PROMETHEE, CRITIC and SMAA-2 cited as b45-b48; the line-356 uncertainty claim is now backed by SMAA. The other **Should** items and ideas are still open.
 
 ## 1. Has this research already been done? Is it novel?
 
