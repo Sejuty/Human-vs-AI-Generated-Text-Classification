@@ -1,0 +1,47 @@
+{
+  "selected": "LinearSVM",
+  "selected_by": "TOPSIS closeness coefficient",
+  "selection_note": "TOPSIS is used to make the final choice because it works from the raw measurements and can separate models the linguistic scale rates identically.",
+  "importance": {
+    "accuracy": "very high",
+    "f1": "high",
+    "latency_ms": "medium",
+    "size_mb": "low",
+    "lime_seconds": "medium",
+    "content_share": "high"
+  },
+  "crisp_weights": {
+    "accuracy": 0.2358490566037736,
+    "f1": 0.1981132075471698,
+    "latency_ms": 0.14150943396226415,
+    "size_mb": 0.08490566037735849,
+    "lime_seconds": 0.14150943396226415,
+    "content_share": 0.1981132075471698
+  },
+  "topsis_ranking": [
+    "LinearSVM",
+    "LogisticRegression",
+    "XGBoost",
+    "DistilBERT"
+  ],
+  "fuzzy_ranking": [
+    "LinearSVM",
+    "LogisticRegression",
+    "DistilBERT",
+    "XGBoost"
+  ],
+  "topsis_closeness": {
+    "LogisticRegression": 0.845353413480782,
+    "LinearSVM": 0.8529358461510398,
+    "XGBoost": 0.7217486072351463,
+    "DistilBERT": 0.27015815622140926
+  },
+  "fuzzy_closeness": {
+    "LogisticRegression": 0.5022074054461831,
+    "LinearSVM": 0.9619367961390841,
+    "XGBoost": 0.4713965481945261,
+    "DistilBERT": 0.49779259455381675
+  },
+  "fuzzy_ties": [],
+  "rankings_agree": false
+}

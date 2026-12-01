@@ -22,6 +22,9 @@ models/_checkpoints/
 # keep the small model-selection record
 !models/selected.json
 
+# --- Raw downloads (RAID, ~800 MB) ---
+data/raw/
+
 # --- Transient scratch ---
 .cache/
 

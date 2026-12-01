@@ -1,0 +1,152 @@
+
+=== Dataset
+3000 rows, 1500 source documents
+pairs per domain: {'abstracts': 188, 'books': 188, 'news': 188, 'poetry': 188, 'recipes': 187, 'reddit': 187, 'reviews': 187, 'wiki': 187}
+AI texts per generator: {'chatgpt': 260, 'gpt4': 252, 'cohere-chat': 249, 'llama-chat': 248, 'mpt-chat': 246, 'mistral-chat': 245}
+train: 1920 rows
+val: 480 rows
+test: 600 rows
+
+=== Table: test performance (accuracy, sensitivity, FAR with 95% CI; balanced accuracy)
+LogisticRegression           acc 0.9083 [0.8850, 0.9333]  sens 0.877 [0.839, 0.913]  FAR 0.060 [0.033, 0.087]  bal 0.9083
+LinearSVM                    acc 0.9167 [0.8933, 0.9367]  sens 0.880 [0.845, 0.916]  FAR 0.047 [0.024, 0.073]  bal 0.9167
+XGBoost                      acc 0.8633 [0.8367, 0.8917]  sens 0.793 [0.748, 0.837]  FAR 0.067 [0.040, 0.099]  bal 0.8633
+DistilBERT                   acc 0.9017 [0.8767, 0.9250]  sens 0.983 [0.967, 0.997]  FAR 0.180 [0.138, 0.225]  bal 0.9017
+LogisticRegression-Content   acc 0.8883 [0.8617, 0.9150]  sens 0.857 [0.816, 0.895]  FAR 0.080 [0.049, 0.112]  bal 0.8883
+  LogisticRegression: misses 37 of 300 AI; false accusations 18 of 300
+  LinearSVM: misses 36 of 300 AI; false accusations 14 of 300
+  XGBoost: misses 62 of 300 AI; false accusations 20 of 300
+  DistilBERT: misses 5 of 300 AI; false accusations 54 of 300
+
+=== Per-domain and per-generator test accuracy / FAR
+by domain (LogisticRegression | LinearSVM | XGBoost | DistilBERT):
+  abstracts      n= 76  0.882/0.211  0.947/0.053  0.855/0.105  0.895/0.184
+  books          n= 74  0.946/0.081  0.905/0.135  0.865/0.081  0.892/0.216
+  news           n= 76  0.868/0.000  0.895/0.000  0.816/0.000  0.829/0.316
+  poetry         n= 76  0.974/0.053  0.961/0.053  0.882/0.184  0.921/0.158
+  recipes        n= 76  0.961/0.026  0.974/0.000  0.987/0.000  1.000/0.000
+  reddit         n= 74  0.811/0.000  0.838/0.000  0.770/0.081  0.905/0.162
+  reviews        n= 74  0.973/0.027  0.946/0.081  0.946/0.054  0.932/0.135
+  wiki           n= 74  0.851/0.081  0.865/0.054  0.784/0.027  0.838/0.270
+by generator (LogisticRegression | LinearSVM | XGBoost | DistilBERT):
+  chatgpt        n=112  0.955/0.054  0.973/0.036  0.946/0.054  0.911/0.179
+  cohere-chat    n=116  0.802/0.086  0.836/0.052  0.819/0.017  0.879/0.190
+  gpt4           n=114  0.939/0.035  0.912/0.053  0.807/0.105  0.886/0.211
+  llama-chat     n= 94  0.936/0.043  0.947/0.021  0.872/0.064  0.936/0.128
+  mistral-chat   n= 96  0.906/0.062  0.906/0.062  0.844/0.104  0.896/0.188
+  mpt-chat       n= 68  0.926/0.088  0.941/0.059  0.912/0.059  0.912/0.176
+
+=== Baselines (test)
+surface raw        length only            acc 0.582  FAR 0.357
+surface raw        formatting only        acc 0.672  FAR 0.437
+surface raw        all surface features   acc 0.692  FAR 0.313
+surface normalised length only            acc 0.593  FAR 0.247
+surface normalised formatting only        acc 0.632  FAR 0.430
+surface normalised all surface features   acc 0.662  FAR 0.233
+raw per-class means (human vs AI): log_chars 7.36/7.17, log_words 5.60/5.37, newlines 11.69/12.40, space_before_punct 0.09/0.03, split_contractions 0.00/0.00, curly_quotes 0.72/0.16, opener 0.01/0.05, digits 13.05/9.35, caps_ratio 0.03/0.02
+vocabulary full text            acc 0.908  FAR 0.060
+vocabulary content words only   acc 0.888  FAR 0.080
+vocabulary function words only  acc 0.810  FAR 0.180
+
+=== Table: McNemar on the test split, Holm-adjusted
+LogisticRegression vs LinearSVM: b=7 c=12 p=0.36 Holm p=1 --
+LogisticRegression vs XGBoost: b=49 c=22 p=0.0018 Holm p=0.0091 sig.
+LogisticRegression vs DistilBERT: b=46 c=42 p=0.75 Holm p=1 --
+LinearSVM vs XGBoost: b=45 c=13 p=3e-05 Holm p=0.00018 sig.
+LinearSVM vs DistilBERT: b=47 c=38 p=0.39 Holm p=1 --
+XGBoost vs DistilBERT: b=45 c=68 p=0.038 Holm p=0.15 --
+
+=== Table: repeated splits (test, mean ± sd) and corrected resampled t-tests
+LogisticRegression   acc 0.888 ± 0.013  sens 0.842 ± 0.022  FAR 0.066 ± 0.013  TOPSIS 5/10  fuzzy 10/10  quality-only 5/10
+LinearSVM            acc 0.907 ± 0.014  sens 0.871 ± 0.023  FAR 0.058 ± 0.011  TOPSIS 0/10  fuzzy 0/10  quality-only 0/10
+XGBoost              acc 0.837 ± 0.012  sens 0.762 ± 0.020  FAR 0.089 ± 0.019  TOPSIS 5/10  fuzzy 0/10  quality-only 5/10
+DistilBERT           acc 0.892 ± 0.015  sens 0.975 ± 0.011  FAR 0.191 ± 0.029  TOPSIS 0/10  fuzzy 0/10  quality-only 0/10
+  accuracy:
+    LogisticRegression vs LinearSVM: diff -0.0188 t -4.17 p 0.00241 Holm 0.00754 sig.
+    LogisticRegression vs XGBoost: diff +0.0513 t 5.69 p 0.000299 Holm 0.00149 sig.
+    LogisticRegression vs DistilBERT: diff -0.0042 t -0.39 p 0.707 Holm 0.707 --
+    LinearSVM vs XGBoost: diff +0.0702 t 6.86 p 7.36e-05 Holm 0.000442 sig.
+    LinearSVM vs DistilBERT: diff +0.0147 t 1.57 p 0.151 Holm 0.302 --
+    XGBoost vs DistilBERT: diff -0.0555 t -4.34 p 0.00188 Holm 0.00754 sig.
+  sensitivity:
+    LogisticRegression vs LinearSVM: diff -0.0297 t -4.41 p 0.0017 Holm 0.0017 sig.
+    LogisticRegression vs XGBoost: diff +0.0800 t 4.94 p 0.000797 Holm 0.00159 sig.
+    LogisticRegression vs DistilBERT: diff -0.1333 t -11.63 p 1e-06 Holm 5.02e-06 sig.
+    LinearSVM vs XGBoost: diff +0.1097 t 6.60 p 9.98e-05 Holm 0.000299 sig.
+    LinearSVM vs DistilBERT: diff -0.1037 t -9.56 p 5.2e-06 Holm 2.08e-05 sig.
+    XGBoost vs DistilBERT: diff -0.2133 t -16.36 p 5.3e-08 Holm 3.18e-07 sig.
+  false_accusation_rate:
+    LogisticRegression vs LinearSVM: diff +0.0080 t 1.38 p 0.202 Holm 0.202 --
+    LogisticRegression vs XGBoost: diff -0.0227 t -2.22 p 0.054 Holm 0.108 --
+    LogisticRegression vs DistilBERT: diff -0.1250 t -7.62 p 3.26e-05 Holm 0.000163 sig.
+    LinearSVM vs XGBoost: diff -0.0307 t -2.79 p 0.0211 Holm 0.0634 --
+    LinearSVM vs DistilBERT: diff -0.1330 t -8.29 p 1.66e-05 Holm 9.94e-05 sig.
+    XGBoost vs DistilBERT: diff -0.1023 t -5.40 p 0.000435 Holm 0.00174 sig.
+
+=== DistilBERT seed spread (main split)
+seed 42: val acc 0.8792  test acc 0.9017  test FAR 0.1800
+seed 43: val acc 0.8917  test acc 0.9000  test FAR 0.1800
+seed 44: val acc 0.8812  test acc 0.9100  test FAR 0.1633
+test accuracy range 0.9000-0.9100
+
+=== Table: criteria (validation)
+LogisticRegression           sens 0.8750 FAR 0.088 lat 0.30 (IQR 0.30-0.31) size 0.89 LIME 0.08 (IQR 0.08-0.08) faith +0.613 stab 0.708 | acc 0.8938 content 43.8
+LinearSVM                    sens 0.9000 FAR 0.067 lat 1.06 (IQR 1.05-1.06) size 1.50 LIME 0.08 (IQR 0.08-0.09) faith +0.521 stab 0.604 | acc 0.9167 content 46.9
+XGBoost                      sens 0.7833 FAR 0.167 lat 0.57 (IQR 0.55-0.62) size 1.22 LIME 0.09 (IQR 0.08-0.09) faith +0.826 stab 0.739 | acc 0.8083 content 20.2
+DistilBERT                   sens 0.9958 FAR 0.238 lat 24.11 (IQR 21.24-26.40) size 256.33 LIME 18.30 (IQR 16.57-20.02) faith +0.289 stab 0.344 | acc 0.8792 content 54.4
+LogisticRegression-Content   sens 0.8792 FAR 0.121 lat 0.27 (IQR 0.27-0.28) size 0.91 LIME 0.07 (IQR 0.07-0.07) faith +0.710 stab 0.727 | acc 0.8792 content 100.0
+DistilBERT vs cheapest candidate: latency_ms 80x, size_mb 288x, lime_seconds 220x
+function-word share of explanations: 46% to 80%
+
+=== Table: TOPSIS / fuzzy (computed ideals) / fuzzy (Chen ideals) closeness
+LogisticRegression   0.8598  0.8763  0.5670
+LinearSVM            0.8235  0.6133  0.4821
+XGBoost              0.7531  0.7509  0.5267
+DistilBERT           0.0801  0.0606  0.2949
+orders: ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT'] ['LogisticRegression', 'XGBoost', 'LinearSVM', 'DistilBERT'] ['LogisticRegression', 'XGBoost', 'LinearSVM', 'DistilBERT']
+
+=== Table: robustness
+uniform      TOPSIS LogisticRegression  fuzzy LogisticRegression
+linguistic   TOPSIS LogisticRegression  fuzzy LogisticRegression
+quality-led  TOPSIS LogisticRegression  fuzzy LogisticRegression
+without sensitivity            TOPSIS LogisticRegression  fuzzy LogisticRegression
+without false_accusation_rate  TOPSIS XGBoost  fuzzy LogisticRegression
+without latency_ms             TOPSIS LogisticRegression  fuzzy LogisticRegression
+without size_mb                TOPSIS LogisticRegression  fuzzy LogisticRegression
+without lime_seconds           TOPSIS LogisticRegression  fuzzy LogisticRegression
+without faithfulness           TOPSIS LinearSVM  fuzzy LogisticRegression
+without stability              TOPSIS LogisticRegression  fuzzy LogisticRegression
+content share instead of faithfulness+stability: {'topsis': ['LinearSVM', 'LogisticRegression', 'XGBoost', 'DistilBERT'], 'fuzzy': ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT']}
+no explanation criteria: {'topsis': ['LinearSVM', 'LogisticRegression', 'XGBoost', 'DistilBERT'], 'fuzzy': ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT']}
+closeness with ablation ranked: {'LogisticRegression': 0.873, 'LinearSVM': 0.841, 'XGBoost': 0.762, 'DistilBERT': 0.075, 'LogisticRegression-Content': 0.848}
+Pareto front: ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT']
+by normalisation: {'vector': ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT'], 'minmax': ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT']}
+random weights, vector: LogisticRegression 52.6%, LinearSVM 17.4%, XGBoost 30.0%, DistilBERT 0.0%
+random weights, minmax: LogisticRegression 45.4%, LinearSVM 30.5%, XGBoost 21.2%, DistilBERT 3.0%
+Fuzzy TOPSIS: LogisticRegression -> XGBoost at quality weight 0.905
+stated quality weight 0.678
+
+=== Table: LIME validation (test)
+LogisticRegression           LIME +0.087 min +0.010 random(types) +0.004 random(tokens) +0.007 frequent +0.010 | excess +0.081 margin share +0.568 | corr 0.987 min 0.959 Jaccard 0.716 | sharp 0.037 conf 0.662 | LIME/random(tokens) 12.9x
+LinearSVM                    LIME +0.195 min -0.001 random(types) +0.007 random(tokens) +0.014 frequent +0.014 | excess +0.181 margin share +0.413 | corr 0.976 min 0.733 Jaccard 0.548 | sharp 0.077 conf 0.907 | LIME/random(tokens) 14.3x
+XGBoost                      LIME +0.452 min +0.003 random(types) +0.007 random(tokens) +0.019 frequent +0.043 | excess +0.434 margin share +0.753 | corr 0.985 min 0.696 Jaccard 0.737 | sharp 0.179 conf 0.860 | LIME/random(tokens) 24.4x
+LogisticRegression-Content   LIME +0.089 min +0.028 random(types) +0.002 random(tokens) +0.003 frequent +0.003 | excess +0.086 margin share +0.648 | corr 0.993 min 0.976 Jaccard 0.770 | sharp 0.036 conf 0.637 | LIME/random(tokens) 27.0x
+DistilBERT                   LIME +0.260 min -0.010 random(types) +0.024 random(tokens) +0.057 frequent +0.157 | excess +0.203 margin share +0.276 | corr 0.712 min -0.997 Jaccard 0.315 | sharp 0.093 conf 0.965 | LIME/random(tokens) 4.6x
+
+=== Table: LIME vs exact attributions (test)
+LogisticRegression {'chance_overlap': 0.046, 'occlusion_spearman': 0.854, 'occlusion_spearman_union': 0.798, 'occlusion_top5_overlap': 0.688, 'occlusion_recall5': 0.906, 'linear_spearman': 0.874, 'linear_spearman_union': 0.827, 'linear_top5_overlap': 0.734, 'linear_recall5': 0.892}
+LinearSVM {'chance_overlap': 0.046, 'occlusion_spearman': 0.834, 'occlusion_spearman_union': 0.735, 'occlusion_top5_overlap': 0.666, 'occlusion_recall5': 0.794}
+XGBoost {'chance_overlap': 0.046, 'occlusion_spearman': 0.772, 'occlusion_spearman_union': 0.663, 'occlusion_top5_overlap': 0.526, 'occlusion_recall5': 0.644}
+LogisticRegression-Content {'chance_overlap': 0.046, 'occlusion_spearman': 0.923, 'occlusion_spearman_union': 0.91, 'occlusion_top5_overlap': 0.778, 'occlusion_recall5': 0.972, 'linear_spearman': 0.917, 'linear_spearman_union': 0.91, 'linear_top5_overlap': 0.802, 'linear_recall5': 0.962}
+DistilBERT {'chance_overlap': 0.046, 'occlusion_spearman': 0.328, 'occlusion_spearman_union': 0.281, 'occlusion_top5_overlap': 0.29, 'occlusion_recall5': 0.358}
+
+=== Table: generalisation (held-out generator / domain)
+generator chatgpt      n=520  LogisticRegression 0.938/0.069  LinearSVM 0.952/0.073  XGBoost 0.885/0.081
+generator gpt4         n=504  LogisticRegression 0.869/0.075  LinearSVM 0.863/0.087  XGBoost 0.766/0.099  DistilBERT 0.885/0.179  TOPSIS ['LogisticRegression', 'XGBoost', 'LinearSVM', 'DistilBERT']
+generator llama-chat   n=496  LogisticRegression 0.907/0.044  LinearSVM 0.946/0.028  XGBoost 0.847/0.073
+generator mistral-chat n=490  LogisticRegression 0.896/0.073  LinearSVM 0.922/0.057  XGBoost 0.851/0.086
+generator mpt-chat     n=492  LogisticRegression 0.900/0.098  LinearSVM 0.919/0.081  XGBoost 0.862/0.085
+generator cohere-chat  n=498  LogisticRegression 0.759/0.028  LinearSVM 0.777/0.032  XGBoost 0.743/0.036
+domain    poetry       n=376  LogisticRegression 0.809/0.032  LinearSVM 0.830/0.053  XGBoost 0.689/0.074  DistilBERT 0.774/0.021  TOPSIS ['LogisticRegression', 'LinearSVM', 'XGBoost', 'DistilBERT']
+domain    abstracts    n=376  LogisticRegression 0.609/0.766  LinearSVM 0.638/0.707  XGBoost 0.707/0.527
+domain    reddit       n=374  LogisticRegression 0.553/0.000  LinearSVM 0.623/0.000  XGBoost 0.602/0.016

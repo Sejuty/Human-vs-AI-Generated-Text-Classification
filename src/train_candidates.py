@@ -11,7 +11,7 @@ from xgboost import XGBClassifier
 from metrics import confusion, evaluate
 from train import build_vectorizer
 
-from paths import (CONTENT_MODEL, SVM_MODEL, TEST_CSV, TRAIN_CSV,
+from paths import (CONTENT_MODEL, SVM_MODEL, VAL_CSV, TRAIN_CSV,
                    XGBOOST_MODEL, ensure_dirs)
 
 SEED = 42
@@ -54,11 +54,11 @@ def build_content():
     ])
 
 
-def train_and_report(name, pipeline, train_df, test_df, out_path):
+def train_and_report(name, pipeline, train_df, val_df, out_path):
     print(f"\n{'=' * 60}\n{name}\n{'=' * 60}")
     pipeline.fit(train_df["text"], train_df["label"])
-    predictions = pipeline.predict(test_df["text"])
-    y_true = test_df["label"].values
+    predictions = pipeline.predict(val_df["text"])
+    y_true = val_df["label"].values
 
     scores = evaluate(y_true, predictions)
     print(f"Accuracy:    {scores['accuracy']:.4f}")
@@ -81,14 +81,14 @@ def train_and_report(name, pipeline, train_df, test_df, out_path):
 def main():
     ensure_dirs()
     train_df = pd.read_csv(TRAIN_CSV)
-    test_df = pd.read_csv(TEST_CSV)
+    val_df = pd.read_csv(VAL_CSV)
 
     train_and_report("Linear SVM (calibrated)", build_svm(),
-                     train_df, test_df, SVM_MODEL)
+                     train_df, val_df, SVM_MODEL)
     train_and_report("XGBoost", build_xgboost(),
-                     train_df, test_df, XGBOOST_MODEL)
+                     train_df, val_df, XGBOOST_MODEL)
     train_and_report("LogisticRegression-Content", build_content(),
-                     train_df, test_df, CONTENT_MODEL)
+                     train_df, val_df, CONTENT_MODEL)
 
 
 if __name__ == "__main__":

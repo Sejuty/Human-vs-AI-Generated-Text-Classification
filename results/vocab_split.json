@@ -1,0 +1,23 @@
+{
+  "full text": {
+    "accuracy": 0.9083333333333333,
+    "f1": 0.9053356282271945,
+    "sensitivity": 0.8766666666666667,
+    "specificity": 0.94,
+    "false_accusation_rate": 0.06000000000000005
+  },
+  "content words only": {
+    "accuracy": 0.8883333333333333,
+    "f1": 0.8846815834767642,
+    "sensitivity": 0.8566666666666667,
+    "specificity": 0.92,
+    "false_accusation_rate": 0.07999999999999996
+  },
+  "function words only": {
+    "accuracy": 0.81,
+    "f1": 0.8080808080808082,
+    "sensitivity": 0.8,
+    "specificity": 0.82,
+    "false_accusation_rate": 0.18000000000000005
+  }
+}

@@ -1,0 +1,105 @@
+
+============================================================
+Benchmarking LogisticRegression
+============================================================
+  validation accuracy 0.8938  sensitivity 0.8750  false accusations 0.0875
+  test       accuracy 0.9083  sensitivity 0.8767  false accusations 0.0600
+  timing latency...
+  latency     0.30 ms  (IQR 0.30-0.31)
+  size        0.89 MB
+  100 LIME explanations (time, content share, deletion test)...
+  lime        0.08 s per explanation  (IQR 0.08-0.08)
+  content     43.8% of explanation weight
+  faithful    excess margin share +0.6132  [+0.5485, +0.6786]
+  stability over 20 texts x 3 seeds...
+  stability   top-5 Jaccard 0.708  [0.651, 0.772]
+
+============================================================
+Benchmarking LinearSVM
+============================================================
+  validation accuracy 0.9167  sensitivity 0.9000  false accusations 0.0667
+  test       accuracy 0.9167  sensitivity 0.8800  false accusations 0.0467
+  timing latency...
+  latency     1.06 ms  (IQR 1.05-1.06)
+  size        1.50 MB
+  100 LIME explanations (time, content share, deletion test)...
+  lime        0.08 s per explanation  (IQR 0.08-0.09)
+  content     46.9% of explanation weight
+  faithful    excess margin share +0.5207  [+0.4429, +0.5973]
+  stability over 20 texts x 3 seeds...
+  stability   top-5 Jaccard 0.604  [0.512, 0.690]
+
+============================================================
+Benchmarking XGBoost
+============================================================
+  validation accuracy 0.8083  sensitivity 0.7833  false accusations 0.1667
+  test       accuracy 0.8633  sensitivity 0.7933  false accusations 0.0667
+  timing latency...
+  latency     0.57 ms  (IQR 0.55-0.62)
+  size        1.22 MB
+  100 LIME explanations (time, content share, deletion test)...
+  lime        0.09 s per explanation  (IQR 0.08-0.09)
+  content     20.2% of explanation weight
+  faithful    excess margin share +0.8265  [+0.7601, +0.8956]
+  stability over 20 texts x 3 seeds...
+  stability   top-5 Jaccard 0.739  [0.669, 0.802]
+
+============================================================
+Benchmarking LogisticRegression-Content
+============================================================
+  validation accuracy 0.8792  sensitivity 0.8792  false accusations 0.1208
+  test       accuracy 0.8883  sensitivity 0.8567  false accusations 0.0800
+  timing latency...
+  latency     0.27 ms  (IQR 0.27-0.28)
+  size        0.91 MB
+  100 LIME explanations (time, content share, deletion test)...
+  lime        0.07 s per explanation  (IQR 0.07-0.07)
+  content     100.0% of explanation weight
+  faithful    excess margin share +0.7096  [+0.6483, +0.7690]
+  stability over 20 texts x 3 seeds...
+  stability   top-5 Jaccard 0.727  [0.655, 0.803]
+
+============================================================
+Benchmarking DistilBERT
+============================================================
+  validation accuracy 0.8792  sensitivity 0.9958  false accusations 0.2375
+  test       accuracy 0.9017  sensitivity 0.9833  false accusations 0.1800
+  timing latency...
+  latency     24.11 ms  (IQR 21.24-26.40)
+  size        256.33 MB
+  100 LIME explanations (time, content share, deletion test)...
+  lime        18.30 s per explanation  (IQR 16.57-20.02)
+  content     54.4% of explanation weight
+  faithful    excess margin share +0.2886  [+0.2134, +0.3665]
+  stability over 20 texts x 3 seeds...
+  stability   top-5 Jaccard 0.344  [0.267, 0.427]
+
+
+============================================================
+Decision matrix (validation split)
+============================================================
+model                       sensitivity  false_accusation_rate  latency_ms  size_mb   lime_seconds  faithfulness  stability  accuracy  balanced_accuracy  content_share
+--------------------------  -----------  ---------------------  ----------  --------  ------------  ------------  ---------  --------  -----------------  -------------
+LogisticRegression          0.8750       0.0875                 0.3020      0.8907    0.0830        0.6132        0.7081     0.8938    0.8938             43.7848      
+LinearSVM                   0.9000       0.0667                 1.0580      1.5035    0.0831        0.5207        0.6035     0.9167    0.9167             46.8648      
+XGBoost                     0.7833       0.1667                 0.5733      1.2217    0.0856        0.8265        0.7389     0.8083    0.8083             20.2482      
+LogisticRegression-Content  0.8792       0.1208                 0.2739      0.9067    0.0708        0.7096        0.7266     0.8792    0.8792             100.0000     
+DistilBERT                  0.9958       0.2375                 24.1099     256.3263  18.2980       0.2886        0.3437     0.8792    0.8792             54.4228      
+
+Saved to /Users/sejuty/home/human_ai/results/decision_matrix.json
+
+============================================================
+Exact McNemar on the test split, Holm-adjusted
+============================================================
+comparison                        b   c   p       Holm-adjusted p  significant
+--------------------------------  --  --  ------  ---------------  -----------
+LogisticRegression vs LinearSVM   7   12  0.36    1                no         
+LogisticRegression vs XGBoost     49  22  0.0018  0.0091           yes        
+LogisticRegression vs DistilBERT  46  42  0.75    1                no         
+LinearSVM vs XGBoost              45  13  3e-05   0.00018          yes        
+LinearSVM vs DistilBERT           47  38  0.39    1                no         
+XGBoost vs DistilBERT             45  68  0.038   0.15             no         
+Saved to /Users/sejuty/home/human_ai/results/significance.json
+real 2939.57
+user 201.59
+sys 26.49

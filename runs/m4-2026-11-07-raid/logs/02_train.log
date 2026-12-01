@@ -1,0 +1,27 @@
+Accuracy: 0.894
+
+Per-class precision/recall/F1:
+              precision    recall  f1-score   support
+
+       human       0.88      0.91      0.90       240
+          ai       0.91      0.88      0.89       240
+
+    accuracy                           0.89       480
+   macro avg       0.89      0.89      0.89       480
+weighted avg       0.89      0.89      0.89       480
+
+Confusion matrix (rows=true, columns=predicted; order = [human, ai]):
+       human   ai
+human    219   21
+ai        30  210
+
+Top 15 words most associated with AI-generated text:
+   ingredients, instructions, their, including, significant, known for, several, various, journey, has, paper, known, world, your, instructions preheat
+
+Top 15 words most associated with human text:
+   br, at, br br, was, when, very, then, he, we, do, after, one, not, but, two
+
+Model saved to /Users/sejuty/home/human_ai/models/classifier.joblib
+real 1.45
+user 2.50
+sys 3.61

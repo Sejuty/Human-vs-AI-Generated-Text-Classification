@@ -1,0 +1,24 @@
+{
+  "LogisticRegression": {
+    "chance_overlap": 0.08725560070972245,
+    "occlusion_spearman": 0.8815103354924879,
+    "occlusion_top5_overlap": 0.7659999999999998,
+    "linear_spearman": 0.9019779848444206,
+    "linear_top5_overlap": 0.7579999999999998,
+    "n_texts": 100
+  },
+  "LinearSVM": {
+    "chance_overlap": 0.08725560070972245,
+    "occlusion_spearman": 0.8441983412690568,
+    "occlusion_top5_overlap": 0.688,
+    "n_texts": 100
+  },
+  "LogisticRegression-Content": {
+    "chance_overlap": 0.08725560070972245,
+    "occlusion_spearman": 0.9556325173904358,
+    "occlusion_top5_overlap": 0.8560000000000001,
+    "linear_spearman": 0.9420481528816118,
+    "linear_top5_overlap": 0.818,
+    "n_texts": 100
+  }
+}

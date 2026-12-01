@@ -1,0 +1,301 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "quick": false,
+  "runs": [
+    {
+      "seed": 1,
+      "val": {
+        "LogisticRegression": {
+          "accuracy": 0.89937106918239,
+          "false_accusation_rate": 0.06837606837606836
+        },
+        "LinearSVM": {
+          "accuracy": 0.9454926624737946,
+          "false_accusation_rate": 0.05555555555555558
+        },
+        "XGBoost": {
+          "accuracy": 0.9014675052410901,
+          "false_accusation_rate": 0.038461538461538436
+        },
+        "DistilBERT": {
+          "accuracy": 0.9622641509433962,
+          "false_accusation_rate": 0.05128205128205132
+        }
+      },
+      "test": {
+        "LogisticRegression": {
+          "accuracy": 0.9324324324324325,
+          "false_accusation_rate": 0.04529616724738672
+        },
+        "LinearSVM": {
+          "accuracy": 0.9577702702702703,
+          "false_accusation_rate": 0.04529616724738672
+        },
+        "XGBoost": {
+          "accuracy": 0.9121621621621622,
+          "false_accusation_rate": 0.03484320557491294
+        },
+        "DistilBERT": {
+          "accuracy": 0.9746621621621622,
+          "false_accusation_rate": 0.04878048780487809
+        }
+      },
+      "topsis_ranking": [
+        "LinearSVM",
+        "XGBoost",
+        "LogisticRegression",
+        "DistilBERT"
+      ],
+      "fuzzy_ranking": [
+        "LinearSVM",
+        "XGBoost",
+        "LogisticRegression",
+        "DistilBERT"
+      ]
+    },
+    {
+      "seed": 2,
+      "val": {
+        "LogisticRegression": {
+          "accuracy": 0.9263157894736842,
+          "false_accusation_rate": 0.07114624505928857
+        },
+        "LinearSVM": {
+          "accuracy": 0.9536842105263158,
+          "false_accusation_rate": 0.0513833992094862
+        },
+        "XGBoost": {
+          "accuracy": 0.911578947368421,
+          "false_accusation_rate": 0.04743083003952564
+        },
+        "DistilBERT": {
+          "accuracy": 0.9768421052631578,
+          "false_accusation_rate": 0.03952569169960474
+        }
+      },
+      "test": {
+        "LogisticRegression": {
+          "accuracy": 0.9296482412060302,
+          "false_accusation_rate": 0.057432432432432456
+        },
+        "LinearSVM": {
+          "accuracy": 0.9463986599664992,
+          "false_accusation_rate": 0.05405405405405406
+        },
+        "XGBoost": {
+          "accuracy": 0.916247906197655,
+          "false_accusation_rate": 0.030405405405405372
+        },
+        "DistilBERT": {
+          "accuracy": 0.9748743718592965,
+          "false_accusation_rate": 0.04054054054054057
+        }
+      },
+      "topsis_ranking": [
+        "LinearSVM",
+        "XGBoost",
+        "LogisticRegression",
+        "DistilBERT"
+      ],
+      "fuzzy_ranking": [
+        "LinearSVM",
+        "XGBoost",
+        "LogisticRegression",
+        "DistilBERT"
+      ]
+    },
+    {
+      "seed": 3,
+      "val": {
+        "LogisticRegression": {
+          "accuracy": 0.918580375782881,
+          "false_accusation_rate": 0.04621848739495793
+        },
+        "LinearSVM": {
+          "accuracy": 0.9352818371607515,
+          "false_accusation_rate": 0.06302521008403361
+        },
+        "XGBoost": {
+          "accuracy": 0.9018789144050104,
+          "false_accusation_rate": 0.04621848739495793
+        },
+        "DistilBERT": {
+          "accuracy": 0.964509394572025,
+          "false_accusation_rate": 0.04201680672268904
+        }
+      },
+      "test": {
+        "LogisticRegression": {
+          "accuracy": 0.9087893864013267,
+          "false_accusation_rate": 0.04895104895104896
+        },
+        "LinearSVM": {
+          "accuracy": 0.9502487562189055,
+          "false_accusation_rate": 0.04195804195804198
+        },
+        "XGBoost": {
+          "accuracy": 0.8922056384742952,
+          "false_accusation_rate": 0.06293706293706292
+        },
+        "DistilBERT": {
+          "accuracy": 0.9635157545605307,
+          "false_accusation_rate": 0.05944055944055948
+        }
+      },
+      "topsis_ranking": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ],
+      "fuzzy_ranking": [
+        "LinearSVM",
+        "LogisticRegression",
+        "XGBoost",
+        "DistilBERT"
+      ]
+    },
+    {
+      "seed": 4,
+      "val": {
+        "LogisticRegression": {
+          "accuracy": 0.9316770186335404,
+          "false_accusation_rate": 0.04583333333333328
+        },
+        "LinearSVM": {
+          "accuracy": 0.9585921325051759,
+          "false_accusation_rate": 0.050000000000000044
+        },
+        "XGBoost": {
+          "accuracy": 0.917184265010352,
+          "false_accusation_rate": 0.033333333333333326
+        },
+        "DistilBERT": {
+          "accuracy": 0.9875776397515528,
+          "false_accusation_rate": 0.01666666666666672
+        }
+      },
+      "test": {
+        "LogisticRegression": {
+          "accuracy": 0.9251247920133111,
+          "false_accusation_rate": 0.056782334384858024
+        },
+        "LinearSVM": {
+          "accuracy": 0.9434276206322796,
+          "false_accusation_rate": 0.06309148264984232
+        },
+        "XGBoost": {
+          "accuracy": 0.9151414309484193,
+          "false_accusation_rate": 0.050473186119873836
+        },
+        "DistilBERT": {
+          "accuracy": 0.9700499168053245,
+          "false_accusation_rate": 0.04731861198738174
+        }
+      },
+      "topsis_ranking": [
+        "XGBoost",
+        "LogisticRegression",
+        "LinearSVM",
+        "DistilBERT"
+      ],
+      "fuzzy_ranking": [
+        "LinearSVM",
+        "LogisticRegression",
+        "XGBoost",
+        "DistilBERT"
+      ]
+    },
+    {
+      "seed": 5,
+      "val": {
+        "LogisticRegression": {
+          "accuracy": 0.9190871369294605,
+          "false_accusation_rate": 0.0677290836653387
+        },
+        "LinearSVM": {
+          "accuracy": 0.946058091286307,
+          "false_accusation_rate": 0.05976095617529875
+        },
+        "XGBoost": {
+          "accuracy": 0.9128630705394191,
+          "false_accusation_rate": 0.05179282868525892
+        },
+        "DistilBERT": {
+          "accuracy": 0.9771784232365145,
+          "false_accusation_rate": 0.031872509960159334
+        }
+      },
+      "test": {
+        "LogisticRegression": {
+          "accuracy": 0.9161184210526315,
+          "false_accusation_rate": 0.08496732026143794
+        },
+        "LinearSVM": {
+          "accuracy": 0.9407894736842105,
+          "false_accusation_rate": 0.0816993464052288
+        },
+        "XGBoost": {
+          "accuracy": 0.9095394736842105,
+          "false_accusation_rate": 0.06209150326797386
+        },
+        "DistilBERT": {
+          "accuracy": 0.9703947368421053,
+          "false_accusation_rate": 0.0326797385620915
+        }
+      },
+      "topsis_ranking": [
+        "LinearSVM",
+        "XGBoost",
+        "LogisticRegression",
+        "DistilBERT"
+      ],
+      "fuzzy_ranking": [
+        "LinearSVM",
+        "LogisticRegression",
+        "XGBoost",
+        "DistilBERT"
+      ]
+    }
+  ],
+  "summary": {
+    "LogisticRegression": {
+      "test_accuracy_mean": 0.9224226546211464,
+      "test_accuracy_sd": 0.00981472953082557,
+      "test_far_mean": 0.05868586065543282,
+      "test_far_sd": 0.015572090916735806,
+      "topsis_first": 1,
+      "fuzzy_first": 0
+    },
+    "LinearSVM": {
+      "test_accuracy_mean": 0.947726956154433,
+      "test_accuracy_sd": 0.006625800965055544,
+      "test_far_mean": 0.05721981846291078,
+      "test_far_sd": 0.015959644993617815,
+      "topsis_first": 3,
+      "fuzzy_first": 5
+    },
+    "XGBoost": {
+      "test_accuracy_mean": 0.9090593222933485,
+      "test_accuracy_sd": 0.009779731631333303,
+      "test_far_mean": 0.04815007266104578,
+      "test_far_sd": 0.01508609751223628,
+      "topsis_first": 1,
+      "fuzzy_first": 0
+    },
+    "DistilBERT": {
+      "test_accuracy_mean": 0.9706993884458839,
+      "test_accuracy_sd": 0.004616635242226369,
+      "test_far_mean": 0.04575198766709028,
+      "test_far_sd": 0.009963006572552432,
+      "topsis_first": 0,
+      "fuzzy_first": 0
+    }
+  }
+}

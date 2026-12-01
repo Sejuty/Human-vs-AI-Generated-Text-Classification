@@ -11,8 +11,10 @@ from paths import DISTILBERT_DIR
 
 MODEL_DIR = DISTILBERT_DIR
 
-# HC3 answers average roughly 865 characters (~200 word-piece tokens).
-MAX_LENGTH = 256
+# Texts are trimmed to 200 words (data_prep.MAX_WORDS): a median of ~250
+# word-piece tokens, and 98% fit in 320, so the transformer sees the same text
+# as the TF-IDF models.
+MAX_LENGTH = 320
 BATCH_SIZE = 32
 
 

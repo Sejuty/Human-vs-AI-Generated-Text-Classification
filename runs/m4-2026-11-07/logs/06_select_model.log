@@ -1,0 +1,264 @@
+Excluded from the ranking as ablations: LogisticRegression-Content
+==========================================================================
+MULTI-CRITERIA MODEL SELECTION
+==========================================================================
+
+Criteria and directions (as measured):
+criterion              direction
+---------------------  ---------
+accuracy               benefit  
+false_accusation_rate  cost     
+latency_ms             cost     
+size_mb                cost     
+lime_seconds           cost     
+content_share          benefit  
+
+Criterion importance:
+criterion              importance   TFN               weight
+---------------------  -----------  ----------------  ------
+accuracy               very high    (7, 9, 9)         0.236
+false_accusation_rate  high         (5, 7, 9)         0.198
+latency_ms             medium       (3, 5, 7)         0.142
+size_mb                low          (1, 3, 5)         0.085
+lime_seconds           medium       (3, 5, 7)         0.142
+content_share          high         (5, 7, 9)         0.198
+
+Rationale:
+  accuracy: the headline measure of the task
+  false_accusation_rate: flagging a human author as AI is the costlier error in academic-integrity use, and accuracy alone hides which way a model errs
+  latency_ms: experienced directly every time the classifier is used
+  size_mb: nothing here targets a memory-constrained device, so size is an inconvenience rather than a constraint
+  lime_seconds: in a system built to explain itself, waiting for the explanation costs the user as much as waiting for the prediction
+  content_share: an explanation made of function words is produced as quickly as any other and tells the reader nothing, so speed alone cannot stand in for explanation quality
+
+
+Decision matrix (raw measurements):
+model               accuracy  false_accusation_rate  latency_ms  size_mb   lime_seconds  content_share
+------------------  --------  ---------------------  ----------  --------  ------------  -------------
+LogisticRegression  0.9420    0.0560                 0.3070      0.8992    0.0894        29.9524      
+LinearSVM           0.9607    0.0520                 1.2316      1.5120    0.0863        37.5754      
+XGBoost             0.9234    0.0520                 0.6603      1.1995    0.0914        26.2076      
+DistilBERT          0.9627    0.0680                 20.4120     256.3263  13.8629       41.4674      
+
+==========================================================================
+TOPSIS
+==========================================================================
+
+
+Vector-normalised matrix:
+model               accuracy  false_accusation_rate  latency_ms  size_mb  lime_seconds  content_share
+------------------  --------  ---------------------  ----------  -------  ------------  -------------
+LogisticRegression  0.4972    0.4880                 0.0150      0.0035   0.0064        0.4362       
+LinearSVM           0.5070    0.4532                 0.0602      0.0059   0.0062        0.5472       
+XGBoost             0.4874    0.4532                 0.0323      0.0047   0.0066        0.3817       
+DistilBERT          0.5081    0.5926                 0.9976      1.0000   0.9999        0.6039       
+
+Weighted normalised matrix:
+model               accuracy  false_accusation_rate  latency_ms  size_mb  lime_seconds  content_share
+------------------  --------  ---------------------  ----------  -------  ------------  -------------
+LogisticRegression  0.1173    0.0967                 0.0021      0.0003   0.0009        0.0864       
+LinearSVM           0.1196    0.0898                 0.0085      0.0005   0.0009        0.1084       
+XGBoost             0.1149    0.0898                 0.0046      0.0004   0.0009        0.0756       
+DistilBERT          0.1198    0.1174                 0.1412      0.0849   0.1415        0.1196       
+
+Ideal      A+: 0.1198  0.0898  0.0021  0.0003  0.0009  0.1196
+Anti-ideal A-: 0.1149  0.1174  0.1412  0.0849  0.1415  0.0756
+
+Ranking:
+rank  model               d+      d-      closeness
+----  ------------------  ------  ------  ---------
+1     LinearSVM           0.0129  0.2153  0.9434   
+2     LogisticRegression  0.0340  0.2163  0.8641   
+3     XGBoost             0.0444  0.2152  0.8291   
+4     DistilBERT          0.2169  0.0443  0.1696   
+
+==========================================================================
+FUZZY TOPSIS
+==========================================================================
+
+Linguistic scale (6 categories, 0-10, step 2):
+  poor         ( 0.0,  0.0,  2.0)
+  fair         ( 0.0,  2.0,  4.0)
+  good         ( 2.0,  4.0,  6.0)
+  very good    ( 4.0,  6.0,  8.0)
+  excellent    ( 6.0,  8.0, 10.0)
+  outstanding  ( 8.0, 10.0, 10.0)
+
+Quality bands (percentages):
+  > 95%           outstanding
+  > 90%           excellent
+  > 80%           very good
+  > 70%           good
+  > 60%           fair
+  <= 60%          poor
+
+Benefit bands (stated assumptions):
+  content_share:
+    > 90          outstanding
+    > 70          excellent
+    > 50          very good
+    > 30          good
+    > 15          fair
+    <= 15         poor
+
+Cost bands (stated assumptions):
+  false_accusation_rate:
+    < 0.02        outstanding
+    < 0.05        excellent
+    < 0.1         very good
+    < 0.2         good
+    < 0.3         fair
+    >= 0.3        poor
+  latency_ms:
+    < 1           outstanding
+    < 5           excellent
+    < 20          very good
+    < 100         good
+    < 500         fair
+    >= 500        poor
+  size_mb:
+    < 1           outstanding
+    < 10          excellent
+    < 100         very good
+    < 500         good
+    < 2000        fair
+    >= 2000       poor
+  lime_seconds:
+    < 0.1         outstanding
+    < 1           excellent
+    < 5           very good
+    < 30          good
+    < 120         fair
+    >= 120        poor
+
+Linguistic ratings:
+model               accuracy     false_accusation_rate  latency_ms   size_mb      lime_seconds  content_share
+------------------  -----------  ---------------------  -----------  -----------  ------------  -------------
+LogisticRegression  excellent    very good              outstanding  outstanding  outstanding   fair         
+LinearSVM           outstanding  very good              excellent    excellent    outstanding   good         
+XGBoost             excellent    very good              outstanding  excellent    outstanding   fair         
+DistilBERT          outstanding  very good              good         good         good          good         
+
+Aggregation across raters: identity (a single set of measurements).
+
+Fuzzy decision matrix, TFN (l, m, u):
+model               accuracy                 false_accusation_rate  latency_ms               size_mb                  lime_seconds             content_share        
+------------------  -----------------------  ---------------------  -----------------------  -----------------------  -----------------------  ---------------------
+LogisticRegression  (6.000, 8.000, 10.000)   (4.000, 6.000, 8.000)  (8.000, 10.000, 10.000)  (8.000, 10.000, 10.000)  (8.000, 10.000, 10.000)  (0.000, 2.000, 4.000)
+LinearSVM           (8.000, 10.000, 10.000)  (4.000, 6.000, 8.000)  (6.000, 8.000, 10.000)   (6.000, 8.000, 10.000)   (8.000, 10.000, 10.000)  (2.000, 4.000, 6.000)
+XGBoost             (6.000, 8.000, 10.000)   (4.000, 6.000, 8.000)  (8.000, 10.000, 10.000)  (6.000, 8.000, 10.000)   (8.000, 10.000, 10.000)  (0.000, 2.000, 4.000)
+DistilBERT          (8.000, 10.000, 10.000)  (4.000, 6.000, 8.000)  (2.000, 4.000, 6.000)    (2.000, 4.000, 6.000)    (2.000, 4.000, 6.000)    (2.000, 4.000, 6.000)
+
+Normalised:
+model               accuracy               false_accusation_rate  latency_ms             size_mb                lime_seconds           content_share        
+------------------  ---------------------  ---------------------  ---------------------  ---------------------  ---------------------  ---------------------
+LogisticRegression  (0.600, 0.800, 1.000)  (0.500, 0.750, 1.000)  (0.800, 1.000, 1.000)  (0.800, 1.000, 1.000)  (0.800, 1.000, 1.000)  (0.000, 0.333, 0.667)
+LinearSVM           (0.800, 1.000, 1.000)  (0.500, 0.750, 1.000)  (0.600, 0.800, 1.000)  (0.600, 0.800, 1.000)  (0.800, 1.000, 1.000)  (0.333, 0.667, 1.000)
+XGBoost             (0.600, 0.800, 1.000)  (0.500, 0.750, 1.000)  (0.800, 1.000, 1.000)  (0.600, 0.800, 1.000)  (0.800, 1.000, 1.000)  (0.000, 0.333, 0.667)
+DistilBERT          (0.800, 1.000, 1.000)  (0.500, 0.750, 1.000)  (0.200, 0.400, 0.600)  (0.200, 0.400, 0.600)  (0.200, 0.400, 0.600)  (0.333, 0.667, 1.000)
+
+Weighted normalised:
+model               accuracy               false_accusation_rate  latency_ms             size_mb                lime_seconds           content_share        
+------------------  ---------------------  ---------------------  ---------------------  ---------------------  ---------------------  ---------------------
+LogisticRegression  (4.200, 7.200, 9.000)  (2.500, 5.250, 9.000)  (2.400, 5.000, 7.000)  (0.800, 3.000, 5.000)  (2.400, 5.000, 7.000)  (0.000, 2.333, 6.000)
+LinearSVM           (5.600, 9.000, 9.000)  (2.500, 5.250, 9.000)  (1.800, 4.000, 7.000)  (0.600, 2.400, 5.000)  (2.400, 5.000, 7.000)  (1.667, 4.667, 9.000)
+XGBoost             (4.200, 7.200, 9.000)  (2.500, 5.250, 9.000)  (2.400, 5.000, 7.000)  (0.600, 2.400, 5.000)  (2.400, 5.000, 7.000)  (0.000, 2.333, 6.000)
+DistilBERT          (5.600, 9.000, 9.000)  (2.500, 5.250, 9.000)  (0.600, 2.000, 4.200)  (0.200, 1.200, 3.000)  (0.600, 2.000, 4.200)  (1.667, 4.667, 9.000)
+
+FPIS: (5.600, 9.000, 9.000)  (2.500, 5.250, 9.000)  (2.400, 5.000, 7.000)  (0.800, 3.000, 5.000)  (2.400, 5.000, 7.000)  (1.667, 4.667, 9.000)
+FNIS: (4.200, 7.200, 9.000)  (2.500, 5.250, 9.000)  (0.600, 2.000, 4.200)  (0.200, 1.200, 3.000)  (0.600, 2.000, 4.200)  (0.000, 2.333, 6.000)
+
+Ranking:
+rank  model               d+      d-      closeness
+----  ------------------  ------  ------  ---------
+1     LinearSVM           1.0384  9.7699  0.9039   
+2     LogisticRegression  3.7125  6.7659  0.6457   
+3     XGBoost             4.0777  6.5406  0.6160   
+4     DistilBERT          6.7659  3.7125  0.3543   
+
+==========================================================================
+COMPARISON
+==========================================================================
+
+TOPSIS:        LinearSVM > LogisticRegression > XGBoost > DistilBERT
+Fuzzy TOPSIS:  LinearSVM > LogisticRegression > XGBoost > DistilBERT
+
+Both methods place DistilBERT last.
+
+==========================================================================
+ROBUSTNESS TO THE WEIGHTING
+==========================================================================
+
+weighting    TOPSIS                                                 Fuzzy TOPSIS                                         
+-----------  -----------------------------------------------------  -----------------------------------------------------
+uniform      LinearSVM > LogisticRegression > XGBoost > DistilBERT  LinearSVM > LogisticRegression > XGBoost > DistilBERT
+linguistic   LinearSVM > LogisticRegression > XGBoost > DistilBERT  LinearSVM > LogisticRegression > XGBoost > DistilBERT
+quality-led  LinearSVM > LogisticRegression > XGBoost > DistilBERT  LinearSVM > LogisticRegression > XGBoost > DistilBERT
+
+First place under every weighting and both methods: LinearSVM
+Last place under every weighting and both methods:  DistilBERT
+
+==========================================================================
+DOMINANCE AND WEIGHT-FREE ROBUSTNESS
+==========================================================================
+
+Pareto front: LogisticRegression, LinearSVM, XGBoost, DistilBERT
+
+Without content share:  TOPSIS XGBoost > LinearSVM > LogisticRegression > DistilBERT
+                        Fuzzy  LinearSVM > LogisticRegression > XGBoost > DistilBERT
+
+Ranking at the stated weights, by normalisation:
+  vector  LinearSVM > LogisticRegression > XGBoost > DistilBERT
+  minmax  LinearSVM > LogisticRegression > DistilBERT > XGBoost
+
+Share of 10,000 random weightings (uniform over all weight vectors)
+under which each candidate ranks first:
+model               vector TOPSIS  minmax TOPSIS
+------------------  -------------  -------------
+LogisticRegression  13.3%          0.2%         
+LinearSVM           82.2%          98.1%        
+XGBoost             4.4%           0.2%         
+DistilBERT          0.1%           1.5%         
+
+==========================================================================
+SENSITIVITY TO THE QUALITY/COST BALANCE
+==========================================================================
+
+Winner as the balance shifts:
+quality weight  TOPSIS              Fuzzy TOPSIS      
+--------------  ------------------  ------------------
+0.00            LogisticRegression  LogisticRegression
+0.05            LogisticRegression  LogisticRegression
+0.10            LogisticRegression  LogisticRegression
+0.15            LogisticRegression  LogisticRegression
+0.20            LogisticRegression  LogisticRegression
+0.25            LogisticRegression  LogisticRegression
+0.30            LinearSVM           LogisticRegression
+0.35            LinearSVM           LinearSVM         
+0.40            LinearSVM           LinearSVM         
+0.45            LinearSVM           LinearSVM         
+0.50            LinearSVM           LinearSVM         
+0.55            LinearSVM           LinearSVM         
+0.60            LinearSVM           LinearSVM         
+0.65            LinearSVM           LinearSVM         
+0.70            LinearSVM           LinearSVM         
+0.75            LinearSVM           LinearSVM         
+0.80            LinearSVM           LinearSVM         
+0.85            LinearSVM           LinearSVM         
+0.90            LinearSVM           LinearSVM         
+0.95            LinearSVM           LinearSVM         
+1.00            LinearSVM           LinearSVM         
+
+TOPSIS: winner changes from LogisticRegression to LinearSVM near a quality weight of 0.255.
+
+Fuzzy TOPSIS: winner changes from LogisticRegression to LinearSVM near a quality weight of 0.315.
+
+Sensitivity plot written to /Users/sejuty/home/human_ai/docs/figures/sensitivity.png
+
+==========================================================================
+SELECTED MODEL: LinearSVM
+==========================================================================
+Written to /Users/sejuty/home/human_ai/models/selected.json
+real 1.60
+user 2.96
+sys 0.67

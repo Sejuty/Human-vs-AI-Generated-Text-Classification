@@ -1,5 +1,4 @@
-"""Generates the charts used in docs/REPORT.md from
-results/decision_matrix.json."""
+"""Generates the paper's charts from results/decision_matrix.json."""
 
 import json
 import os
@@ -34,92 +33,66 @@ def plot_confusion_matrices(payload, path):
         ax.set_xlabel("predicted")
         ax.set_ylabel("true")
         ax.set_title(f"{name}\nacc {rec['metrics']['accuracy']:.4f}", fontsize=10)
-    fig.suptitle("Confusion matrices (600-row test set)")
+    fig.suptitle("Confusion matrices (validation split)")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
 def plot_criteria(payload, path):
-    """The five criteria side by side."""
-    names = list(payload["models"])
+    """Every criterion side by side, for the ranked candidates only (ablations
+    are excluded from the ranking, so they are excluded here too). Error bars
+    are the spreads fuzzy TOPSIS builds its triangles from."""
+    names = [n for n, rec in payload["models"].items() if not rec.get("ablation")]
     criteria = payload["criteria"]
-    fig, axes = plt.subplots(1, 5, figsize=(19, 4))
+    fig, axes = plt.subplots(1, len(criteria), figsize=(3.4 * len(criteria), 4))
+    cost_spreads = []
 
     for ax, crit in zip(axes, criteria):
-        values = [payload["models"][n]["crisp"][crit] for n in names]
+        recs = [payload["models"][n] for n in names]
+        values = np.array([r["crisp"][crit] for r in recs])
         is_cost = payload["directions"][criteria.index(crit)] == "cost"
-        ax.bar(range(len(names)), values,
-               color=["#888"] * (len(names) - 1) + ["#c44"])
+        colours = ["#c44" if n == "DistilBERT" else "#888" for n in names]
+        spreads = [r["intervals"].get(crit) for r in recs]
+        if all(sp is not None for sp in spreads):
+            yerr = np.array([[v - sp[0] for v, sp in zip(values, spreads)],
+                             [sp[2] - v for v, sp in zip(values, spreads)]]).clip(min=0)
+        else:
+            yerr = None
+        ax.bar(range(len(names)), values, yerr=yerr, capsize=4, color=colours)
         if is_cost:
             ax.set_yscale("log")
+            cost_spreads.append(values.max() / values.min())
         ax.set_xticks(range(len(names)))
         ax.set_xticklabels(names, rotation=45, ha="right", fontsize=8)
-        spread = max(values) / min(values) if min(values) > 0 else float("inf")
         arrow = "lower is better" if is_cost else "higher is better"
-        ax.set_title(f"{crit}\n{arrow} — spread {spread:.1f}x", fontsize=9)
+        ax.set_title(f"{crit}\n{arrow}", fontsize=9)
         ax.grid(axis="y", alpha=0.3)
 
-    fig.suptitle(
-        "Decision criteria. Cost criteria are log-scaled: they span up to "
-        "1168x across models, quality only 1.1x"
-    )
+    fig.suptitle("Decision criteria on the validation split. Cost criteria are "
+                 f"log-scaled (they span up to {max(cost_spreads):.0f}x across models)")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
 def plot_quality_intervals(payload, path):
-    """Accuracy with 95% bootstrap intervals, which show which gaps between
-    models are real and which are within sampling noise."""
+    """Sensitivity and false-accusation rate with 95% bootstrap intervals on
+    the test split."""
     names = list(payload["models"])
-    points = [payload["models"][n]["crisp"]["accuracy"] for n in names]
-    tfns = [payload["models"][n]["intervals"]["accuracy"] for n in names]
-    lows = [p - t[0] for p, t in zip(points, tfns)]
-    highs = [t[2] - p for p, t in zip(points, tfns)]
-
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.errorbar(range(len(names)), points, yerr=[lows, highs],
-                fmt="o", capsize=6, markersize=8, linewidth=2)
-    ax.set_xticks(range(len(names)))
-    ax.set_xticklabels(names, rotation=20, ha="right")
-    ax.set_ylabel("accuracy")
-    ax.set_title("Accuracy with 95% bootstrap confidence intervals\n"
-                 "(overlapping intervals = difference is not significant)")
-    ax.grid(alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-
-
-def plot_linguistic_matrix(payload, path):
-    """The linguistic ratings, as a categorical grid."""
-    names = list(payload["models"])
-    criteria = payload["criteria"]
-    order = ["poor", "fair", "good", "very good", "excellent", "outstanding"]
-    rank = {c: i for i, c in enumerate(order)}
-
-    grid = np.array([[rank[payload["models"][n]["linguistic"][c]["category"]]
-                      for c in criteria] for n in names], dtype=float)
-
-    fig, ax = plt.subplots(figsize=(9.5, 3.6))
-    im = ax.imshow(grid, cmap="YlGnBu", vmin=0, vmax=len(order) - 1, aspect="auto")
-
-    for i in range(len(names)):
-        for j in range(len(criteria)):
-            label = payload["models"][names[i]]["linguistic"][criteria[j]]["category"]
-            ax.text(j, i, label, ha="center", va="center", fontsize=8.5,
-                    color="white" if grid[i, j] > 3 else "black")
-
-    ax.set_xticks(range(len(criteria)))
-    ax.set_xticklabels(criteria, rotation=20, ha="right", fontsize=9)
-    ax.set_yticks(range(len(names)))
-    ax.set_yticklabels(names, fontsize=9)
-    ax.set_title("Linguistic ratings — the decision matrix for fuzzy TOPSIS")
-
-    cbar = fig.colorbar(im, ax=ax, ticks=range(len(order)), pad=0.02)
-    cbar.ax.set_yticklabels(order, fontsize=8)
-
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    for ax, metric in zip(axes, ("sensitivity", "false_accusation_rate")):
+        tfns = [payload["models"][n]["test"]["intervals"][metric] for n in names]
+        points = [t[1] for t in tfns]
+        ax.errorbar(range(len(names)), points,
+                    yerr=[[p - t[0] for p, t in zip(points, tfns)],
+                          [t[2] - p for p, t in zip(points, tfns)]],
+                    fmt="o", capsize=6, markersize=8, linewidth=2)
+        ax.set_xticks(range(len(names)))
+        ax.set_xticklabels(names, rotation=20, ha="right")
+        ax.set_ylabel(metric.replace("_", " "))
+        ax.grid(alpha=0.3)
+    fig.suptitle("Test-split sensitivity and false-accusation rate, 95% bootstrap intervals")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -133,7 +106,6 @@ def main():
         (plot_confusion_matrices, "confusion_matrices.png"),
         (plot_criteria, "criteria_comparison.png"),
         (plot_quality_intervals, "quality_intervals.png"),
-        (plot_linguistic_matrix, "linguistic_matrix.png"),
     ):
         path = FIGURES_DIR / name
         fn(payload, path)

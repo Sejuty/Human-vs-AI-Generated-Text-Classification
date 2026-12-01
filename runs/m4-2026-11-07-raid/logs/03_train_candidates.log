@@ -1,0 +1,48 @@
+
+============================================================
+Linear SVM (calibrated)
+============================================================
+Accuracy:    0.9167
+F1:          0.9153
+Sensitivity: 0.9000
+Specificity: 0.9333
+
+Confusion matrix (rows=true, cols=predicted; [human, ai]):
+       human   ai
+human    224   16
+ai        24  216
+
+Saved to /Users/sejuty/home/human_ai/models/svm.joblib
+
+============================================================
+XGBoost
+============================================================
+Accuracy:    0.8083
+F1:          0.8034
+Sensitivity: 0.7833
+Specificity: 0.8333
+
+Confusion matrix (rows=true, cols=predicted; [human, ai]):
+       human   ai
+human    200   40
+ai        52  188
+
+Saved to /Users/sejuty/home/human_ai/models/xgboost.joblib
+
+============================================================
+LogisticRegression-Content
+============================================================
+Accuracy:    0.8792
+F1:          0.8792
+Sensitivity: 0.8792
+Specificity: 0.8792
+
+Confusion matrix (rows=true, cols=predicted; [human, ai]):
+       human   ai
+human    211   29
+ai        29  211
+
+Saved to /Users/sejuty/home/human_ai/models/content.joblib
+real 5.84
+user 17.75
+sys 4.97

@@ -1,0 +1,234 @@
+{
+  "folds": [
+    {
+      "kind": "generator",
+      "held_out": "chatgpt",
+      "n_train": 2480,
+      "n_test": 520,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.9384615384615385,
+          "sensitivity": 0.9461538461538461,
+          "false_accusation_rate": 0.0692307692307692
+        },
+        "LinearSVM": {
+          "accuracy": 0.9519230769230769,
+          "sensitivity": 0.9769230769230769,
+          "false_accusation_rate": 0.07307692307692304
+        },
+        "XGBoost": {
+          "accuracy": 0.8846153846153846,
+          "sensitivity": 0.85,
+          "false_accusation_rate": 0.08076923076923082
+        }
+      }
+    },
+    {
+      "kind": "generator",
+      "held_out": "gpt4",
+      "n_train": 2496,
+      "n_test": 504,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.8690476190476191,
+          "sensitivity": 0.8134920634920635,
+          "false_accusation_rate": 0.07539682539682535
+        },
+        "LinearSVM": {
+          "accuracy": 0.8630952380952381,
+          "sensitivity": 0.8134920634920635,
+          "false_accusation_rate": 0.08730158730158732
+        },
+        "XGBoost": {
+          "accuracy": 0.7658730158730159,
+          "sensitivity": 0.6309523809523809,
+          "false_accusation_rate": 0.09920634920634919
+        },
+        "DistilBERT": {
+          "accuracy": 0.8849206349206349,
+          "sensitivity": 0.9484126984126984,
+          "false_accusation_rate": 0.1785714285714286
+        }
+      },
+      "topsis_ranking": [
+        "LogisticRegression",
+        "XGBoost",
+        "LinearSVM",
+        "DistilBERT"
+      ]
+    },
+    {
+      "kind": "generator",
+      "held_out": "llama-chat",
+      "n_train": 2504,
+      "n_test": 496,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.907258064516129,
+          "sensitivity": 0.8588709677419355,
+          "false_accusation_rate": 0.04435483870967738
+        },
+        "LinearSVM": {
+          "accuracy": 0.9455645161290323,
+          "sensitivity": 0.9193548387096774,
+          "false_accusation_rate": 0.028225806451612878
+        },
+        "XGBoost": {
+          "accuracy": 0.8467741935483871,
+          "sensitivity": 0.7661290322580645,
+          "false_accusation_rate": 0.07258064516129037
+        }
+      }
+    },
+    {
+      "kind": "generator",
+      "held_out": "mistral-chat",
+      "n_train": 2510,
+      "n_test": 490,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.8959183673469387,
+          "sensitivity": 0.8653061224489796,
+          "false_accusation_rate": 0.07346938775510203
+        },
+        "LinearSVM": {
+          "accuracy": 0.9224489795918367,
+          "sensitivity": 0.9020408163265307,
+          "false_accusation_rate": 0.05714285714285716
+        },
+        "XGBoost": {
+          "accuracy": 0.8510204081632653,
+          "sensitivity": 0.7877551020408163,
+          "false_accusation_rate": 0.08571428571428574
+        }
+      }
+    },
+    {
+      "kind": "generator",
+      "held_out": "mpt-chat",
+      "n_train": 2508,
+      "n_test": 492,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.9004065040650406,
+          "sensitivity": 0.8983739837398373,
+          "false_accusation_rate": 0.09756097560975607
+        },
+        "LinearSVM": {
+          "accuracy": 0.9186991869918699,
+          "sensitivity": 0.9186991869918699,
+          "false_accusation_rate": 0.08130081300813008
+        },
+        "XGBoost": {
+          "accuracy": 0.8617886178861789,
+          "sensitivity": 0.8089430894308943,
+          "false_accusation_rate": 0.08536585365853655
+        }
+      }
+    },
+    {
+      "kind": "generator",
+      "held_out": "cohere-chat",
+      "n_train": 2502,
+      "n_test": 498,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.7590361445783133,
+          "sensitivity": 0.5461847389558233,
+          "false_accusation_rate": 0.028112449799196804
+        },
+        "LinearSVM": {
+          "accuracy": 0.7771084337349398,
+          "sensitivity": 0.5863453815261044,
+          "false_accusation_rate": 0.032128514056224855
+        },
+        "XGBoost": {
+          "accuracy": 0.7429718875502008,
+          "sensitivity": 0.5220883534136547,
+          "false_accusation_rate": 0.03614457831325302
+        }
+      }
+    },
+    {
+      "kind": "domain",
+      "held_out": "poetry",
+      "n_train": 2624,
+      "n_test": 376,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.8085106382978723,
+          "sensitivity": 0.648936170212766,
+          "false_accusation_rate": 0.03191489361702127
+        },
+        "LinearSVM": {
+          "accuracy": 0.8297872340425532,
+          "sensitivity": 0.7127659574468085,
+          "false_accusation_rate": 0.05319148936170215
+        },
+        "XGBoost": {
+          "accuracy": 0.6888297872340425,
+          "sensitivity": 0.4521276595744681,
+          "false_accusation_rate": 0.07446808510638303
+        },
+        "DistilBERT": {
+          "accuracy": 0.773936170212766,
+          "sensitivity": 0.5691489361702128,
+          "false_accusation_rate": 0.021276595744680882
+        }
+      },
+      "topsis_ranking": [
+        "LogisticRegression",
+        "LinearSVM",
+        "XGBoost",
+        "DistilBERT"
+      ]
+    },
+    {
+      "kind": "domain",
+      "held_out": "abstracts",
+      "n_train": 2624,
+      "n_test": 376,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.6090425531914894,
+          "sensitivity": 0.9840425531914894,
+          "false_accusation_rate": 0.7659574468085106
+        },
+        "LinearSVM": {
+          "accuracy": 0.6382978723404256,
+          "sensitivity": 0.9840425531914894,
+          "false_accusation_rate": 0.7074468085106382
+        },
+        "XGBoost": {
+          "accuracy": 0.7074468085106383,
+          "sensitivity": 0.9414893617021277,
+          "false_accusation_rate": 0.5265957446808511
+        }
+      }
+    },
+    {
+      "kind": "domain",
+      "held_out": "reddit",
+      "n_train": 2626,
+      "n_test": 374,
+      "scores": {
+        "LogisticRegression": {
+          "accuracy": 0.553475935828877,
+          "sensitivity": 0.10695187165775401,
+          "false_accusation_rate": 0.0
+        },
+        "LinearSVM": {
+          "accuracy": 0.6229946524064172,
+          "sensitivity": 0.24598930481283424,
+          "false_accusation_rate": 0.0
+        },
+        "XGBoost": {
+          "accuracy": 0.6016042780748663,
+          "sensitivity": 0.2192513368983957,
+          "false_accusation_rate": 0.016042780748663055
+        }
+      }
+    }
+  ],
+  "quick": false
+}

@@ -1,0 +1,92 @@
+
+============================================================
+Benchmarking LogisticRegression
+============================================================
+  validation accuracy 0.9400  false accusations 0.0600  f1 0.9379
+  test       accuracy 0.9359  false accusations 0.0538  f1 0.9387
+  timing latency...
+  latency     1.62 ms  (single text)
+  size        0.90 MB
+  timing 100 LIME explanations...
+  lime        0.37 s per explanation
+  content     29.4% of explanation weight
+  rated       accuracy=excellent, false_accusation_rate=very good, latency_ms=excellent, size_mb=outstanding, lime_seconds=excellent, content_share=fair
+
+============================================================
+Benchmarking LinearSVM
+============================================================
+  validation accuracy 0.9607  false accusations 0.0520  f1 0.9598
+  test       accuracy 0.9494  false accusations 0.0573  f1 0.9524
+  timing latency...
+  latency     5.21 ms  (single text)
+  size        1.51 MB
+  timing 100 LIME explanations...
+  lime        0.32 s per explanation
+  content     37.7% of explanation weight
+  rated       accuracy=outstanding, false_accusation_rate=very good, latency_ms=very good, size_mb=excellent, lime_seconds=excellent, content_share=good
+
+============================================================
+Benchmarking XGBoost
+============================================================
+  validation accuracy 0.9172  false accusations 0.0560  f1 0.9119
+  test       accuracy 0.9207  false accusations 0.0466  f1 0.9226
+  timing latency...
+  latency     2.77 ms  (single text)
+  size        1.20 MB
+  timing 100 LIME explanations...
+  lime        0.33 s per explanation
+  content     24.0% of explanation weight
+  rated       accuracy=excellent, false_accusation_rate=very good, latency_ms=excellent, size_mb=excellent, lime_seconds=excellent, content_share=fair
+
+============================================================
+Benchmarking LogisticRegression-Content
+============================================================
+  validation accuracy 0.8861  false accusations 0.1520  f1 0.8871
+  test       accuracy 0.9056  false accusations 0.0896  f1 0.9100
+  timing latency...
+  latency     1.05 ms  (single text)
+  size        0.93 MB
+  timing 100 LIME explanations...
+  lime        0.25 s per explanation
+  content     100.0% of explanation weight
+  rated       accuracy=very good, false_accusation_rate=good, latency_ms=excellent, size_mb=outstanding, lime_seconds=excellent, content_share=outstanding
+
+============================================================
+Benchmarking DistilBERT
+============================================================
+  validation accuracy 0.9586  false accusations 0.0760  f1 0.9587
+  test       accuracy 0.9629  false accusations 0.0717  f1 0.9659
+  timing latency...
+  latency     20.64 ms  (single text)
+  size        256.33 MB
+  timing 100 LIME explanations...
+  lime        21.57 s per explanation
+  content     45.7% of explanation weight
+  rated       accuracy=outstanding, false_accusation_rate=very good, latency_ms=good, size_mb=good, lime_seconds=good, content_share=good
+
+
+============================================================
+Decision matrix (validation split)
+============================================================
+model                       accuracy  false_accusation_rate  latency_ms  size_mb   lime_seconds  content_share
+--------------------------  --------  ---------------------  ----------  --------  ------------  -------------
+LogisticRegression          0.9400    0.0600                 1.6240      0.8998    0.3694        29.3989      
+LinearSVM                   0.9607    0.0520                 5.2083      1.5125    0.3248        37.7043      
+XGBoost                     0.9172    0.0560                 2.7740      1.2009    0.3292        24.0093      
+LogisticRegression-Content  0.8861    0.1520                 1.0509      0.9293    0.2496        99.9725      
+DistilBERT                  0.9586    0.0760                 20.6448     256.3263  21.5680       45.7452      
+
+Saved to /home/sejuty/sejuty/own/Human-vs-AI-Generated-Text-Classification/results/decision_matrix.json
+
+============================================================
+Exact McNemar on the test split, Holm-corrected
+============================================================
+comparison                        b   c   p       Holm threshold  significant
+--------------------------------  --  --  ------  --------------  -----------
+LogisticRegression vs LinearSVM   5   13  0.096   0.0167          no         
+LogisticRegression vs XGBoost     23  14  0.19    0.0250          no         
+LogisticRegression vs DistilBERT  16  32  0.029   0.0125          no         
+LinearSVM vs XGBoost              27  10  0.0076  0.0100          yes        
+LinearSVM vs DistilBERT           15  23  0.26    0.0500          no         
+XGBoost vs DistilBERT             16  41  0.0013  0.0083          yes        
+Saved to /home/sejuty/sejuty/own/Human-vs-AI-Generated-Text-Classification/results/significance.json
