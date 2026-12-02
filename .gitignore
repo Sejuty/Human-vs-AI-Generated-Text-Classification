@@ -42,3 +42,26 @@ Thumbs.db
 
 # --- Run logs (progress-bar output) ---
 runs/logs/
+
+# --- Superseded HC3-era run archives (kept locally and in git history) ---
+runs/linux-gtx1050ti-2026-11-04/
+runs/linux-gtx1050ti-2026-11-04-tier1/
+runs/m4-2026-11-07/
+
+# --- Raw console logs inside run archives (numbers.txt + results/ hold the outputs) ---
+runs/*/logs/
+
+# --- Local tool settings ---
+.claude/
+
+# --- LaTeX build outputs ---
+*.aux
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# --- Scratch output from RERUN_PLAN.md ---
+m4_numbers.txt

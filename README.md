@@ -58,7 +58,8 @@ Supporting documents:
   verdict, the changes made to the paper, and remaining ideas.
 - [`docs/FILES.md`](docs/FILES.md): what every source file does.
 - [`docs/REPORT.md`](docs/REPORT.md): the earlier course report on HC3. Its
-  numbers are superseded, and those runs are archived in `runs/`.
+  numbers are superseded, and those runs are no longer tracked
+  (they remain in the git history).
 
 ## Pipeline
 
@@ -103,7 +104,7 @@ Supporting documents:
 ├── models/              trained models + selected.json
 ├── results/             every measurement the paper reports, as JSON
 ├── docs/                literature tracker, revision guide, FILES.md, figures/
-├── runs/                archived run outputs (numbers.txt per run)
+├── runs/                the reference RAID run (numbers.txt, results, figures)
 ├── explanations/        LIME highlighted-text HTML
 ├── human_ai_acm.tex     paper, ACM sigconf
 ├── conference_101719.tex  paper, IEEE

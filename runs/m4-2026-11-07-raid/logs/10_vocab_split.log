@@ -1,6 +1,0 @@
-full text              accuracy 0.9083  FAR 0.0600  f1 0.9053
-content words only     accuracy 0.8883  FAR 0.0800  f1 0.8847
-function words only    accuracy 0.8100  FAR 0.1800  f1 0.8081
-real 2.01
-user 3.28
-sys 7.22
