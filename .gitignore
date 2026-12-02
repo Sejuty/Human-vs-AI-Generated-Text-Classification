@@ -39,3 +39,6 @@ Thumbs.db
 .idea/
 *.swp
 .vscode/
+
+# --- Run logs (progress-bar output) ---
+runs/logs/
