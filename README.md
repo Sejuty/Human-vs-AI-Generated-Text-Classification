@@ -1,4 +1,4 @@
-# Human vs AI-Generated Text Classification Using Multi-Criteria Model Selection and LIME-Based Explainability
+# Accused by Default: Choosing AI-Text Detectors When False Accusations, Cost and Explanations Matter
 
 Detectors of AI-generated text are usually chosen on accuracy alone. This
 project asks whether that choice still holds once you also measure how often a
