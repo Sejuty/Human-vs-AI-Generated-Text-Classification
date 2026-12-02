@@ -1,29 +1,66 @@
-# Human vs. AI-Generated Text: Classification, Model Selection, and Explanation
+# Human vs AI-Generated Text Classification Using Multi-Criteria Model Selection and LIME-Based Explainability
 
-Classifies a passage of text as human-written or AI-generated, chooses which
-model to deploy by multi-criteria decision analysis, and explains individual
-predictions with LIME.
+Detectors of AI-generated text are usually chosen on accuracy alone. This
+project asks whether that choice still holds once you also measure how often a
+detector **falsely accuses a human author**, how much it **costs** to run, and
+whether its **explanations are faithful** to what it actually computes.
 
-CSE710 — Advanced Artificial Intelligence.
+Four detectors are trained on a prompt-paired sample of the RAID benchmark and
+ranked with multi-criteria decision making (TOPSIS and fuzzy TOPSIS) over seven
+measured criteria. The choice is then stress-tested across weightings, data
+splits, measurement uncertainty, MCDM methods and unseen generators and domains.
 
-**Result** (RAID, prompt-paired and formatting-normalised; Apple M4 run of
-2026-11-07). Four detectors are trained on 1500 human/AI pairs from six chat
-generators and eight domains, and ranked on seven criteria measured on a
-validation split. DistilBERT catches 98% of AI texts but falsely accuses 18% of
-human authors (classical models 5-7%), significantly worse over ten re-drawn
-splits, while its accuracy is not significantly better. TOPSIS and fuzzy TOPSIS
-select Logistic Regression and never DistilBERT; across splits crisp TOPSIS
-divides first place between Logistic Regression and XGBoost, depending on how
-explanation faithfulness and stability are weighted. LIME agrees with exact
-occlusion attributions on the linear models but not on DistilBERT. Detectors
-trained without a domain fail on it.
+CSE710, Advanced Artificial Intelligence.
 
-Full write-up: the paper, in IEEE format ([`conference_101719.tex`](conference_101719.tex)) and in ACM sigconf format ([`human_ai_acm.tex`](human_ai_acm.tex) with [`references.bib`](references.bib)).
-[`docs/REPORT.md`](docs/REPORT.md) is the earlier course report on HC3; its
-numbers are superseded. The previous HC3 runs are archived in `runs/`.
-Per-file reference: [`docs/FILES.md`](docs/FILES.md).
+## Key findings
 
-## Layout
+Measured on an Apple M4, from the runs in `results/`:
+
+- **False accusations come from the threshold, not the model.** At the default
+  0.5 threshold, DistilBERT catches 98.3% of AI texts but falsely accuses 18.0%
+  of human authors, against 4.7–6.7% for the classical models. Fit every
+  model's threshold to the same 5% false-accusation rate on validation human
+  texts, and DistilBERT becomes the most sensitive detector: 92.7% against 61–85%,
+  with AUROC 0.987.
+- **The most sensitive detector is still the worst choice.** TOPSIS and fuzzy
+  TOPSIS rank DistilBERT last at either threshold: it is 80× slower, 288× larger
+  and 220× slower to explain, and its explanations are the least faithful and
+  least stable. Logistic Regression is selected under the stated weights.
+- **The choice is robust.** In SMAA-2 (10,000 draws from the measurement
+  intervals), Logistic Regression ranks first in 85% of draws and DistilBERT is
+  last in every draw. VIKOR, PROMETHEE II and Borda agree with TOPSIS in 10 of
+  12 method/weighting combinations. Which *classical* model wins depends on how
+  much explanation quality is valued.
+- **LIME is trustworthy only on the linear models.** Its agreement with exact
+  occlusion attributions is Spearman 0.83–0.85 for Logistic Regression and Linear
+  SVM, and 0.33 for DistilBERT.
+- **Unseen domains break every detector, but the fix is cheap.** Trained without
+  arXiv abstracts, the detectors falsely accuse up to 77% of human abstracts.
+  Re-fitting the threshold on just 20 human texts from the new domain, with no
+  AI text needed, brings every detector to about 5%.
+
+## The paper
+
+| Version | Files |
+|---|---|
+| ACM sigconf | [`human_ai_acm.tex`](human_ai_acm.tex) + [`references.bib`](references.bib) |
+| IEEE conference | [`conference_101719.tex`](conference_101719.tex) |
+
+On Overleaf, upload the `.tex` (and `references.bib` for the ACM version) plus
+`docs/figures/criteria_comparison.png` and `docs/figures/sensitivity.png`.
+
+Supporting documents:
+
+- [`docs/Literature_Tracker.xlsx`](docs/Literature_Tracker.xlsx): literature
+  review of 49 screened papers, with Q1–Q9, a critical reading of each, a novelty
+  check and research questions.
+- [`docs/PAPER_REVISION_GUIDE.md`](docs/PAPER_REVISION_GUIDE.md): novelty
+  verdict, the changes made to the paper, and remaining ideas.
+- [`docs/FILES.md`](docs/FILES.md): what every source file does.
+- [`docs/REPORT.md`](docs/REPORT.md): the earlier course report on HC3. Its
+  numbers are superseded, and those runs are archived in `runs/`.
+
+## Pipeline
 
 ```
   RAID train split, no attacks (data/raw/, ~800 MB, downloaded once)
@@ -32,8 +69,8 @@ Per-file reference: [`docs/FILES.md`](docs/FILES.md).
   data_prep.py      one human text + one generation per source document,
           |         6 chat generators x 8 domains, normalised, 200 words
           v
-  data/dataset.csv (raw sample)  ->  train.csv (1920)  val.csv (480)  test.csv (600)
-          |                          grouped by source document
+  data/dataset.csv  ->  train.csv (1920)  val.csv (480)  test.csv (600)
+          |             grouped by source document, stratified by domain
           +---------------+------------------+------------------+
           v               v                  v                  v
       train.py     train_candidates.py                  train_advanced.py
@@ -47,30 +84,34 @@ Per-file reference: [`docs/FILES.md`](docs/FILES.md).
                 results/decision_matrix.json
                           v
                   select_model.py      TOPSIS + fuzzy TOPSIS + robustness
-                          v            (ablations excluded)
+                          v
                  models/selected.json
                           |
-          +---------------+------------------+------------------+
-          v               v                  v                  v
-   validate_lime.py  lime_ground_truth.py  repeated_splits.py  generalisation.py
-   deletion tests,   LIME vs occlusion     10 splits,          held-out generator
-   stability         and linear attrib.    corrected t-tests   and domain
+     +-------------+------+-------+---------------+----------------+
+     v             v              v               v                v
+ validate_lime  lime_ground_   repeated_      generalisation   fixed_far
+ lime checks    truth          splits         recalibration    smaa
+                LIME vs exact  10 splits,     held-out         method_agreement
+                attributions   corrected      generators and   threshold and
+                               t-tests        domains          MCDM robustness
 ```
 
 ```
 .
-├── src/            all Python modules — see docs/FILES.md
-├── data/           dataset.csv, train/val/test.csv (raw/ holds the RAID download)
-├── models/         trained models + selected.json
-├── results/        decision_matrix.json, lime_validation.json
-├── docs/           REPORT.md, FILES.md, figures/
-├── explanations/   LIME highlighted-text HTML
-└── requirements.txt
+├── src/                 all Python modules (see docs/FILES.md)
+├── data/                dataset.csv, train/val/test.csv (raw/ holds the RAID download)
+├── models/              trained models + selected.json
+├── results/             every measurement the paper reports, as JSON
+├── docs/                literature tracker, revision guide, FILES.md, figures/
+├── runs/                archived run outputs (numbers.txt per run)
+├── explanations/        LIME highlighted-text HTML
+├── human_ai_acm.tex     paper, ACM sigconf
+├── conference_101719.tex  paper, IEEE
+└── references.bib
 ```
 
-Scripts resolve their paths from the repository root rather than the working
-directory, so `python src/explain.py` and `cd src && python explain.py` behave
-identically.
+Scripts resolve their paths from the repository root, so `python src/explain.py`
+and `cd src && python explain.py` behave identically.
 
 ## Setup
 
@@ -78,130 +119,115 @@ identically.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-XGBoost needs the OpenMP runtime, which pip cannot install:
-
-```bash
-brew install libomp          # macOS; on most Linux distributions it is already present
+brew install libomp          # XGBoost needs OpenMP on macOS; usually present on Linux
 ```
 
 ## Running it
 
-Each step depends on the ones before it.
+Each step depends on the ones before it. Times are for an Apple M4.
 
 ```bash
 python src/data_prep.py --from-dataset   # rebuild the splits from data/dataset.csv
 # omit the flag to re-sample from RAID (downloads ~800 MB once into data/raw/)
 
-python src/train.py             # baseline                   (seconds)
-python src/train_candidates.py  # SVM, XGBoost, Content      (seconds)
-python src/train_advanced.py    # DistilBERT, 3 seeds        (~20 min on Apple M4)
+python src/train.py              # Logistic Regression                          (seconds)
+python src/train_candidates.py   # Linear SVM, XGBoost, content-only ablation   (seconds)
+python src/train_advanced.py     # DistilBERT, 3 seeds                          (~20 min)
 
-python src/benchmark.py         # 7 criteria on val, test scores, McNemar/Holm     (~45 min on M4)
-python src/select_model.py      # rank and stress-test the ranking                 (seconds)
-python src/validate_lime.py     # deletion tests, stability on test texts          (~40 min on M4)
-python src/make_figures.py      # paper charts               (seconds)
+python src/benchmark.py          # 7 criteria on validation, test scores, McNemar (~45 min)
+python src/select_model.py       # TOPSIS, fuzzy TOPSIS and robustness checks      (seconds)
+python src/validate_lime.py      # LIME deletion tests and stability               (~40 min)
+python src/make_figures.py       # paper figures                                   (seconds)
 
-python src/surface_baseline.py  # formatting/length-only baseline, raw vs normalised (seconds)
-python src/vocab_split.py       # LR on content words only / function words only   (seconds)
-python src/lime_ground_truth.py # LIME vs exact occlusion and linear attributions  (~3 min)
-python src/repeated_splits.py   # 10 more grouped splits, corrected t-tests        (~70 min on M4)
-python src/generalisation.py    # held-out generators and domains                  (~15 min on M4)
-python src/fixed_far.py         # sensitivity at a fixed 1%/5% false-accusation rate (~2 min on M4)
-python src/recalibration.py     # held-out-domain FAR: default vs in-domain vs k-shot thresholds (~25 min on M4)
-python src/smaa.py              # SMAA-2: rank acceptability under uncertain measurements and weights (seconds)
-python src/method_agreement.py  # VIKOR, PROMETHEE II, Borda x stated/entropy/CRITIC weights vs TOPSIS (seconds)
-python src/paper_numbers.py     # prints every number the paper reports            (seconds)
+python src/surface_baseline.py   # formatting/length-only baseline                 (seconds)
+python src/vocab_split.py        # content words only vs function words only       (seconds)
+python src/lime_ground_truth.py  # LIME vs exact occlusion and linear attribution  (~3 min)
+python src/repeated_splits.py    # 10 re-drawn splits, corrected t-tests           (~70 min)
+python src/generalisation.py     # held-out generators and domains                 (~15 min)
+python src/fixed_far.py          # sensitivity at a matched 1%/5% false-accusation rate (~2 min)
+python src/recalibration.py      # held-out-domain thresholds: default, in-domain, k-shot (~25 min)
+python src/smaa.py               # SMAA-2 under uncertain measurements and weights (seconds)
+python src/method_agreement.py   # VIKOR, PROMETHEE II, Borda; entropy/CRITIC weights (seconds)
+python src/paper_numbers.py      # prints every number the paper reports           (seconds)
 
-QUICK=1 python src/benchmark.py # smoke-test mode: no DistilBERT, small samples
+QUICK=1 python src/benchmark.py  # smoke-test mode: no DistilBERT, small samples
 ```
+
+Explaining individual texts:
 
 ```bash
-python src/explain.py "some text"        # explain one passage
+python src/explain.py "some text"        # explain one passage with the selected model
 python src/explain.py --html             # ...and write the HTML report
-python src/explain.py data/sample_text.txt --model content
-python src/explain.py --demo             # the built-in examples, + an HTML report
-python src/compare.py                    # every model compared
+python src/explain.py --demo             # built-in examples, plus an HTML report
+python src/explain.py "text" --model advanced   # baseline | svm | xgboost | content | advanced
+python src/compare.py                    # every model on the same examples
 ```
 
-`benchmark.py` and `validate_lime.py` are slow because they time LIME itself,
-which means running hundreds of explanations.
+Each explanation is also checked for faithfulness (does deleting the
+highlighted words move the prediction?) and stability (does it survive a
+different perturbation seed?). `--no-validate` skips these checks.
 
-`explain.py` uses whichever model `select_model.py` chose. Pass
-`--model baseline|svm|xgboost|content|advanced` to override. Each explanation is
-also checked the way `validate_lime.py` checks a whole model — faithfulness
-(does deleting the highlighted words actually move the prediction?), stability
-(does the explanation survive a different perturbation seed?) and sharpness;
-`--no-validate` skips this, since stability alone re-explains the text three
-more times.
+## Method in brief
 
-## What each stage does
+**Data.** RAID pairs each human document with machine generations prompted by
+its title. One human text and one generation per source document are sampled,
+1,500 pairs across 6 chat generators and 8 domains. Each text is normalised so
+formatting cannot carry the label, and trimmed to 200 words. The split is
+grouped by source document, so a document and its generation never cross splits.
 
-See [`docs/FILES.md`](docs/FILES.md) for a per-file reference.
+**Candidates.** Logistic Regression, Linear SVM and XGBoost share one TF-IDF
+front end (1–2 grams, 20,000 features), so differences come from the learner.
+DistilBERT is fine-tuned for three epochs. A content-words-only Logistic
+Regression is an ablation: it is measured but not ranked.
 
-**Training.** Four models share an identical TF-IDF front end — word 1–2 grams,
-20000 features, sublinear term frequency — so differences between them come from
-the learning algorithm rather than the features. A fifth fine-tunes
-`distilbert-base-uncased` for three epochs. All expose the same `predict` /
-`predict_proba` interface over raw strings, which is what lets one LIME
-implementation serve all of them.
+**Criteria (validation split).**
 
-**Selection.** `benchmark.py` measures six criteria per model on the validation split: accuracy, false-accusation rate (human texts flagged as AI) and
-explanation content share to be maximised, and inference latency, model size and
-LIME explanation time to be minimised. `select_model.py` ranks the candidates
-with TOPSIS and fuzzy TOPSIS and writes the winner to `models/selected.json`.
-Ablations are measured but excluded from the ranking.
+| Criterion | Direction | Importance |
+|---|---|---|
+| False-accusation rate (human texts flagged as AI) | lower | very high |
+| Sensitivity (AI texts caught) | higher | high |
+| Faithfulness: margin removed by deleting LIME's words, minus a token-matched random deletion | higher | high |
+| Latency | lower | medium |
+| LIME explanation time | lower | medium |
+| Stability: top-5 Jaccard overlap of LIME words across seeds | higher | medium |
+| Model size | lower | low |
 
-**Explanation.** `explain.py` wraps LIME. `validate_lime.py` checks the
-explanations are faithful before they are trusted: it deletes the words LIME
-credits and confirms the model's prediction actually moves.
+**Selection.** Crisp TOPSIS and fuzzy TOPSIS. The fuzzy numbers are built from
+each measurement's bootstrap interval or timing spread, with Chen's fixed ideals
+reported alongside.
+
+**Robustness.** The selection is tested against:
+- weight sweeps, leave-one-criterion-out and normalisation variants;
+- rank reversal and the Pareto front;
+- 10,000 random weightings, and SMAA-2 with uncertain measurements;
+- VIKOR, PROMETHEE II and Borda, with entropy and CRITIC weights;
+- ten re-drawn splits with Nadeau–Bengio corrected t-tests (Holm-adjusted);
+- held-out generators and domains.
+
+**Explanations.** LIME is checked against random-deletion baselines, across
+seeds, and against exactly computed occlusion and linear attributions.
 
 ## Self-tests
 
-Three modules check themselves and exit non-zero on failure:
+These modules check themselves and exit non-zero on failure:
 
 ```bash
-python src/topsis.py         # reproduces two published worked examples
-python src/fuzzify.py        # scale construction and threshold boundaries
-python src/weights.py        # weight derivation and internal consistency
-python src/validate_lime.py  # fails if any model's explanations are unfaithful
+python src/topsis.py    # reproduces two published worked examples (crisp and fuzzy)
+python src/fuzzify.py   # fuzzy numbers built from measured intervals
+python src/weights.py   # weight derivation and consistency
+python src/stats.py     # Holm adjustment and the corrected resampled t-test
 ```
 
-`topsis.py` is the important one. It reproduces the closeness coefficients of
-two published worked examples — a crisp car-selection problem and a fuzzy
-hiring problem — so the ranking arithmetic is verified against known answers
-rather than against itself.
+## Reproducibility
 
-## Reproducing the reported numbers
+Randomness is seeded throughout: seed 42 for the main split, the models, the
+transformer and LIME, and seeds 1–10 for the re-drawn splits. A clean run
+reproduces the reported numbers, with two caveats:
 
-Every figure in the report is generated by the scripts above; none are drawn by
-hand. Randomness is seeded throughout (`random_state=42` for the splits and the
-classical models, `seed=42` for the transformer and for LIME's perturbation
-sampling), so a clean run reproduces the report exactly, with two caveats:
+- **Timing criteria depend on the machine.** Their ordering holds anywhere; the
+  reported ratios come from an Apple M4 (DistilBERT on MPS).
+- **DistilBERT on another accelerator** may differ in the last digit.
 
-- Timing criteria (latency, LIME time) depend on the machine. Their *ordering*
-  holds anywhere; the ratios were measured on an Apple M4 using the MPS backend.
-- `train_advanced.py` on a different accelerator may land a few hundredths from
-  0.9817.
-
-Reported test-set results:
-
-| model | accuracy | F1 | content share |
-|---|---|---|---|
-| DistilBERT | 0.9817 | 0.9820 | 44.6% |
-| **LinearSVM** (selected) | 0.9517 | 0.9521 | 32.5% |
-| LogisticRegression | 0.9267 | 0.9254 | 28.4% |
-| XGBoost | 0.9267 | 0.9236 | 17.1% |
-| *LogReg-Content* (ablation) | *0.8867* | *0.8863* | *99.9%* |
-
-## Submitting
-
-`.venv/` (~880 MB) and `models/distilbert/` (~256 MB) should not be included in
-an archive — both are reproducible. `.gitignore` already excludes them.
-
-```bash
-zip -r human_ai.zip . -x '.venv/*' 'models/distilbert/*' '.cache/*' '**/__pycache__/*'
-```
-
-Rebuild the transformer afterwards with `python src/train_advanced.py`.
+`.venv/` (~880 MB) and `models/distilbert/` (~256 MB) are reproducible and
+excluded by `.gitignore`. Rebuild the transformer with
+`python src/train_advanced.py`.
