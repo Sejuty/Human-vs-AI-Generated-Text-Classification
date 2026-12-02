@@ -1,6 +1,6 @@
 """Prints every number the paper (conference_101719.tex) reports, grouped by
 the table or paragraph it belongs to, read from the JSON outputs of the
-pipeline. Run it after the full pipeline (RERUN_PLAN.md §4)."""
+pipeline. Run it after the full pipeline (README, "Running it")."""
 
 import json
 import warnings

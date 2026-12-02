@@ -57,9 +57,6 @@ Supporting documents:
 - [`docs/PAPER_REVISION_GUIDE.md`](docs/PAPER_REVISION_GUIDE.md): novelty
   verdict, the changes made to the paper, and remaining ideas.
 - [`docs/FILES.md`](docs/FILES.md): what every source file does.
-- [`docs/REPORT.md`](docs/REPORT.md): the earlier course report on HC3. Its
-  numbers are superseded, and those runs are no longer tracked
-  (they remain in the git history).
 
 ## Pipeline
 

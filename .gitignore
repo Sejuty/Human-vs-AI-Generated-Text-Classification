@@ -65,3 +65,9 @@ runs/*/logs/
 
 # --- Scratch output from RERUN_PLAN.md ---
 m4_numbers.txt
+
+# --- Superseded docs and figures not used in the paper (kept locally) ---
+docs/REPORT.md
+RERUN_PLAN.md
+docs/figures/confusion_matrices.png
+docs/figures/quality_intervals.png
