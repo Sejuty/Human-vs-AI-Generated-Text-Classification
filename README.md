@@ -18,7 +18,7 @@ explanation faithfulness and stability are weighted. LIME agrees with exact
 occlusion attributions on the linear models but not on DistilBERT. Detectors
 trained without a domain fail on it.
 
-Full write-up: the paper, [`conference_101719.tex`](conference_101719.tex).
+Full write-up: the paper, in IEEE format ([`conference_101719.tex`](conference_101719.tex)) and in ACM sigconf format ([`human_ai_acm.tex`](human_ai_acm.tex) with [`references.bib`](references.bib)).
 [`docs/REPORT.md`](docs/REPORT.md) is the earlier course report on HC3; its
 numbers are superseded. The previous HC3 runs are archived in `runs/`.
 Per-file reference: [`docs/FILES.md`](docs/FILES.md).
