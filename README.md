@@ -1,14 +1,36 @@
 # Accused by Default: Choosing AI-Text Detectors When False Accusations, Cost and Explanations Matter
 
-Detectors of AI-generated text are usually chosen on accuracy alone. This
-project asks whether that choice still holds once you also measure how often a
-detector **falsely accuses a human author**, how much it **costs** to run, and
-whether its **explanations are faithful** to what it actually computes.
+**Read the paper:** [ACM PDF](paper/accused_by_default_acm.pdf) ·
+[IEEE PDF](paper/accused_by_default_ieee.pdf)
 
-Four detectors are trained on a prompt-paired sample of the RAID benchmark and
-ranked with multi-criteria decision making (TOPSIS and fuzzy TOPSIS) over seven
-measured criteria. The choice is then stress-tested across weightings, data
-splits, measurement uncertainty, MCDM methods and unseen generators and domains.
+AI-text detectors are used to decide whether a student or author wrote their
+own work, yet they are usually chosen on accuracy alone. This project shows why
+that is not enough. Run out of the box, at its default threshold, the most
+accurate detector here falsely accuses **18% of human authors**. On a kind of
+writing it was never trained on, every detector accuses **up to 77%**. People
+are, quite literally, *accused by default*.
+
+The project compares four detectors on the RAID benchmark:
+- Logistic Regression;
+- Linear SVM;
+- XGBoost;
+- a fine-tuned DistilBERT.
+
+It then chooses which one to deploy using multi-criteria decision making
+(TOPSIS and fuzzy TOPSIS) over seven measured criteria:
+- **false accusations** of human authors;
+- **detection** of AI text;
+- **cost**: speed, size and explanation time;
+- whether each detector's **LIME explanations are faithful and stable**.
+
+The choice is stress-tested across:
+- weightings and data splits;
+- measurement uncertainty (SMAA-2);
+- other MCDM methods;
+- unseen generators and domains.
+
+Two simple fixes are tested as well: calibrating each detector's threshold on
+human writing, and re-fitting it with 20 human texts from a new domain.
 
 CSE710, Advanced Artificial Intelligence.
 
