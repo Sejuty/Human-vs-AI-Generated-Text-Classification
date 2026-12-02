@@ -1,4 +1,4 @@
-"""Prints every number the paper (conference_101719.tex) reports, grouped by
+"""Prints every number the paper (paper/accused_by_default_*.tex) reports, grouped by
 the table or paragraph it belongs to, read from the JSON outputs of the
 pipeline. Run it after the full pipeline (README, "Running it")."""
 

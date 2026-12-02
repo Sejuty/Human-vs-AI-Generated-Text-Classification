@@ -43,8 +43,8 @@ Measured on an Apple M4, from the runs in `results/`:
 
 | Version | Files |
 |---|---|
-| ACM sigconf | [`human_ai_acm.tex`](human_ai_acm.tex) + [`references.bib`](references.bib) |
-| IEEE conference | [`conference_101719.tex`](conference_101719.tex) |
+| ACM sigconf | [`paper/accused_by_default_acm.tex`](paper/accused_by_default_acm.tex) + [`paper/references.bib`](paper/references.bib), PDF: [`paper/accused_by_default_acm.pdf`](paper/accused_by_default_acm.pdf) |
+| IEEE conference | [`paper/accused_by_default_ieee.tex`](paper/accused_by_default_ieee.tex), PDF: [`paper/accused_by_default_ieee.pdf`](paper/accused_by_default_ieee.pdf) |
 
 On Overleaf, upload the `.tex` (and `references.bib` for the ACM version) plus
 `docs/figures/criteria_comparison.png` and `docs/figures/sensitivity.png`.
@@ -103,9 +103,7 @@ Supporting documents:
 ├── docs/                literature tracker, revision guide, FILES.md, figures/
 ├── runs/                the reference RAID run (numbers.txt, results, figures)
 ├── explanations/        LIME highlighted-text HTML
-├── human_ai_acm.tex     paper, ACM sigconf
-├── conference_101719.tex  paper, IEEE
-└── references.bib
+└── paper/               the paper: ACM and IEEE .tex, references.bib and both PDFs
 ```
 
 Scripts resolve their paths from the repository root, so `python src/explain.py`

@@ -1,6 +1,6 @@
 # Paper revision guide
 
-This guide covers `conference_101719.tex`. It is based on a literature review done on 2026-12-01: 15 logged searches, 49 papers screened, 39 read to Pass 2 or 3, and 10 tool references logged at Pass 1. The evidence for every point is in [`Literature_Tracker.xlsx`](Literature_Tracker.xlsx):
+This guide covers the paper (`paper/accused_by_default_ieee.tex`, first written as `conference_101719.tex`). It is based on a literature review done on 2026-12-01: 15 logged searches, 49 papers screened, 39 read to Pass 2 or 3, and 10 tool references logged at Pass 1. The evidence for every point is in [`Literature_Tracker.xlsx`](Literature_Tracker.xlsx):
 
 - the *Novelty Check* sheet;
 - the *Paper Tracker* (Q1–Q9);
